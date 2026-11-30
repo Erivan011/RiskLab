@@ -5,6 +5,18 @@ from scipy.special import xlogy
 from scipy.stats import chi2, norm
 
 
+BACKTEST_SCHEMA = {
+    "date": "object",
+    "model": "object",
+    "loss": "float64",
+    "var": "float64",
+    "es": "float64",
+    "breach": "bool",
+    "confidence": "float64",
+    "training_end": "object",
+}
+
+
 def risk_forecasts(returns: pd.Series, confidence=.99, window=252, decay=.94):
     if not .5 < confidence < 1 or window < 20 or not 0 < decay < 1:
         raise ValueError("Configuração de risco inválida.")
@@ -28,6 +40,8 @@ def risk_forecasts(returns: pd.Series, confidence=.99, window=252, decay=.94):
             rows.append({"date": str(returns.index[i].date()), "model": model, "loss": loss,
                          "var": var, "es": es, "breach": bool(loss > var),
                          "confidence": confidence, "training_end": str(returns.index[i - 1].date())})
+    if not rows:
+        return pd.DataFrame({col: pd.Series(dtype=dtype) for col, dtype in BACKTEST_SCHEMA.items()})
     return pd.DataFrame(rows)
 
 
@@ -36,6 +50,8 @@ def bernoulli_log_likelihood(successes, count, probability):
 
 
 def coverage_tests(breaches, expected_rate=.01):
+    if isinstance(expected_rate, bool) or not 0 < expected_rate < 1:
+        raise ValueError("Taxa esperada inválida.")
     flags = np.asarray(breaches, dtype=int)
     n, x = len(flags), int(flags.sum())
     if n < 2:
@@ -58,6 +74,8 @@ def coverage_tests(breaches, expected_rate=.01):
 
 
 def summarize_backtests(backtests, start, end):
+    if backtests.empty:
+        return []
     period = backtests.loc[backtests.date.between(start, end)]
     rows = []
     for model, group in period.groupby("model"):
@@ -71,6 +89,8 @@ def summarize_backtests(backtests, start, end):
 
 
 def historical_summary(returns):
+    if len(returns) < 2 or not np.isfinite(returns).all():
+        raise ValueError("Amostra insuficiente para resumo histórico.")
     wealth = pd.concat([pd.Series([1.]), (1 + returns).cumprod().reset_index(drop=True)], ignore_index=True)
     drawdown = wealth / wealth.cummax() - 1
     return {"annualized_volatility": float(returns.std(ddof=1) * np.sqrt(252)),
@@ -80,7 +100,16 @@ def historical_summary(returns):
 
 def block_bootstrap(returns, horizon=10, simulations=5000, block=5, confidence=.99, seed=42):
     history = np.asarray(returns, dtype=float)
-    if horizon < 1 or simulations < 100 or block < 1 or len(history) < block:
+    if (
+        history.ndim != 1
+        or not np.isfinite(history).all()
+        or horizon < 1
+        or simulations < 100
+        or block < 1
+        or len(history) < block
+        or isinstance(confidence, bool)
+        or not 0 < confidence < 1
+    ):
         raise ValueError("Parâmetros de simulação inválidos.")
     rng = np.random.default_rng(seed)
     paths = np.empty((simulations, horizon))

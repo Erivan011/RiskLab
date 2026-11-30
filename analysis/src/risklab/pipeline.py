@@ -66,13 +66,13 @@ def run(root: Path, fetch=False):
     report_dir.mkdir(exist_ok=True)
     backtests.to_csv(report_dir / "risk_backtests.csv", index=False)
     volatility.rename_axis("date").to_csv(report_dir / "volatility_walk_forward.csv")
-    (report_dir / "experiment.json").write_text(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
+    (report_dir / "experiment.json").write_text(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
     warehouse(root / "data" / "warehouse.sqlite", prices, returns, backtests)
     render_dashboard(result, backtests, returns, report_dir / "dashboard.html")
     # The manifest identifies the exact experiment outputs independently of display formatting.
     manifest = {path.name: hashlib.sha256(path.read_bytes()).hexdigest()
                 for path in sorted(report_dir.iterdir()) if path.suffix in {".json", ".csv", ".html"} and path.name != "manifest.json"}
-    (report_dir / "manifest.json").write_text(json.dumps(manifest, indent=2))
+    (report_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     return result
 
 
@@ -90,7 +90,7 @@ def main():
             {"date": str(date.date()), "values": list(map(float, row))}
             for date, row in zip(asset_returns.index, asset_returns.to_numpy())]}
         args.workspace_output.parent.mkdir(parents=True, exist_ok=True)
-        args.workspace_output.write_text(json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":")))
+        args.workspace_output.write_text(json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":")), encoding="utf-8")
     print(json.dumps({"common_dates": result["data_quality"]["common_rows"],
                       "selected_volatility_model": result["volatility_champion"],
                       "risk_test": result["risk_test"]}, ensure_ascii=False, indent=2))

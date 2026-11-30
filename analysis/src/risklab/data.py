@@ -1,4 +1,5 @@
 """Coleta oficial, qualidade e persistência. Nenhum preenchimento de preços."""
+from contextlib import closing
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -69,7 +70,7 @@ def portfolio_returns(prices: pd.DataFrame, weights: list[float]) -> pd.Series:
 
 
 def warehouse(path, prices, returns, backtests):
-    with sqlite3.connect(path) as connection:
+    with closing(sqlite3.connect(path)) as connection, connection:
         prices.rename_axis("date").reset_index().melt(id_vars="date", var_name="symbol", value_name="price_brl").to_sql(
             "prices", connection, index=False, if_exists="replace")
         returns.rename_axis("date").reset_index().to_sql("portfolio_returns", connection, index=False, if_exists="replace")
