@@ -1,12 +1,14 @@
 """Seeded demonstration purchase history. All business values are synthetic."""
 import argparse
 import calendar
+from contextlib import closing
 from datetime import date, datetime, timedelta, timezone
 import hashlib
 import json
 from pathlib import Path
 import random
 import sqlite3
+import tempfile
 
 AS_OF = date(2026, 10, 28)
 SEED = 202610
@@ -61,13 +63,35 @@ def generate():
     return rows
 
 
+FIELD_PAIRS = [
+    ('id', 'id'),
+    ('sku', 'sku'),
+    ('category', 'category'),
+    ('supplier', 'supplier'),
+    ('currency', 'currency'),
+    ('orderDate', 'order_date'),
+    ('promisedDate', 'promised_date'),
+    ('deliveryDate', 'delivery_date'),
+    ('dueDate', 'due_date'),
+    ('paidDate', 'paid_date'),
+    ('budgetQty', 'budget_qty'),
+    ('actualQty', 'actual_qty'),
+    ('budgetPrice', 'budget_price'),
+    ('actualPrice', 'actual_price'),
+    ('budgetFx', 'budget_fx'),
+    ('actualFx', 'actual_fx'),
+    ('budgetBrl', 'budget_brl'),
+    ('actualBrl', 'actual_brl'),
+    ('country', 'country'),
+]
+
+
 def run(output, database):
     rows = generate()
     assert len({r['id'] for r in rows})==len(rows)
     assert all(r['budgetQty']>0 and r['actualQty']>0 and r['actualFx']>0 for r in rows)
     payload_hash = hashlib.sha256(json.dumps(rows,sort_keys=True).encode()).hexdigest()
-    db = sqlite3.connect(database)
-    with db:
+    with closing(sqlite3.connect(database)) as db, db:
         db.executescript('''CREATE TABLE IF NOT EXISTS fact_purchase(id TEXT PRIMARY KEY, sku TEXT, category TEXT, supplier TEXT, currency TEXT,
          order_date TEXT, promised_date TEXT, delivery_date TEXT, due_date TEXT, paid_date TEXT,
          budget_qty INTEGER, actual_qty INTEGER, budget_price REAL, actual_price REAL, budget_fx REAL,
@@ -81,9 +105,8 @@ def run(output, database):
             db.execute('ALTER TABLE fact_purchase ADD COLUMN country TEXT')
         db.execute('CREATE INDEX IF NOT EXISTS idx_purchase_country_currency_order ON fact_purchase(country,currency,order_date)')
         db.execute('CREATE INDEX IF NOT EXISTS idx_purchase_supplier_currency_order ON fact_purchase(supplier,currency,order_date)')
-        row_fields=list(rows[0])
-        db_fields=['id','sku','category','supplier','currency','order_date','promised_date','delivery_date','due_date','paid_date',
-                   'budget_qty','actual_qty','budget_price','actual_price','budget_fx','actual_fx','budget_brl','actual_brl','country','row_sha256']
+        row_fields=[src for src,_ in FIELD_PAIRS]
+        db_fields=[dst for _,dst in FIELD_PAIRS]+['row_sha256']
         changes_before=db.total_changes
         update_fields=','.join(f'{field}=excluded.{field}' for field in db_fields if field!='id')
         db.executemany('INSERT INTO fact_purchase ('+','.join(db_fields)+') VALUES('+','.join('?' for _ in db_fields)+') ON CONFLICT(id) DO UPDATE SET '+update_fields+' WHERE fact_purchase.row_sha256 IS NOT excluded.row_sha256',
@@ -109,12 +132,16 @@ def run(output, database):
        'budgetBrl':round(sum(r['budgetBrl'] for r in rows),2),'actualBrl':round(sum(r['actualBrl'] for r in rows),2)},
       'monthly':monthly,'suppliers':suppliers,'rows':rows}
     output.parent.mkdir(parents=True,exist_ok=True)
-    output.write_text(json.dumps(report,ensure_ascii=False,separators=(',',':')))
+    output.write_text(json.dumps(report,ensure_ascii=False,separators=(',',':')),encoding='utf-8')
     print(json.dumps(report['run']))
 
 
-if __name__=='__main__':
+def build_parser():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--output',type=Path,default=Path('web/purchase-research.json'))
-    p.add_argument('--database',type=Path,default=Path('/tmp/risklab-purchases.sqlite'))
-    args=p.parse_args();args.database.parent.mkdir(parents=True,exist_ok=True);run(args.output,args.database)
+    p.add_argument('--database',type=Path,default=Path(tempfile.gettempdir())/'risklab-purchases.sqlite')
+    return p
+
+
+if __name__=='__main__':
+    args=build_parser().parse_args();args.database.parent.mkdir(parents=True,exist_ok=True);run(args.output,args.database)

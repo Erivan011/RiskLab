@@ -18,9 +18,16 @@ def design(returns: pd.Series):
 
 def walk_forward(returns, validation_start="2021-01-01"):
     frame = design(returns)
+    if frame.empty:
+        out = frame.copy()
+        out["rolling_20"] = pd.Series(dtype="float64", index=out.index)
+        out["gradient_boosting"] = pd.Series(dtype="float64", index=out.index)
+        return out
     out = frame.loc[validation_start:].copy()
     out["rolling_20"] = out.variance_20
-    out["gradient_boosting"] = np.nan
+    out["gradient_boosting"] = pd.Series(np.nan, index=out.index, dtype="float64")
+    if out.empty:
+        return out
     # Quarterly blocks use a fixed model. Daily observed inputs can update after each close.
     for _, dates in out.groupby(out.index.to_period("Q")).groups.items():
         origin = min(dates)
@@ -40,6 +47,8 @@ def walk_forward(returns, validation_start="2021-01-01"):
 
 
 def scores(frame):
+    if frame.empty:
+        return []
     rows = []
     for model in ("rolling_20", "ewma", "gradient_boosting"):
         predicted = np.maximum(frame[model].to_numpy(), 1e-10)

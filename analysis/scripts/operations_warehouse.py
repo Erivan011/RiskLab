@@ -1,16 +1,17 @@
 """Load the demonstration portfolio into a dimensional SQLite model."""
 import argparse
+from contextlib import closing
 import json
 import sqlite3
 from pathlib import Path
 
 
 def load(source, database):
-    data = json.loads(Path(source).read_text())
+    data = json.loads(Path(source).read_text(encoding='utf-8'))
     rows = data['operations']
     if len({r['id'] for r in rows}) != len(rows):
         raise ValueError('Duplicate operation identifiers')
-    with sqlite3.connect(database) as db:
+    with closing(sqlite3.connect(database)) as db, db:
         db.execute('PRAGMA foreign_keys=ON')
         db.executescript('''
         CREATE TABLE IF NOT EXISTS dim_supplier(id INTEGER PRIMARY KEY, name TEXT UNIQUE, country TEXT);

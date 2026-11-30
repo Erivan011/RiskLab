@@ -1,2 +1,9 @@
 @import "tailwindcss";
-@source "./App.tsx";
+@source ".";
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-panel,
+  .animate-wilson-bar {
+    animation: none !important;
+  }
+}

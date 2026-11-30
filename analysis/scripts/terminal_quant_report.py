@@ -37,7 +37,7 @@ def run(source,output):
           'volatility':{'monthly':list(monthly.values()),'parameters':{k:v for k,v in paths.items() if k!='predictions'},
             'scores':{model:{'rmseVariance':float(np.sqrt(np.mean([(p[model]-r*r)**2 for p,r in zip(paths['predictions'],evaluation)]))),
               'meanQlike':float(np.mean([np.log(p[model])+r*r/p[model] for p,r in zip(paths['predictions'],evaluation)]))} for model in ['ewma','garch']}}}
-    output.write_text(json.dumps(result,ensure_ascii=False,separators=(',',':'),allow_nan=False))
+    output.write_text(json.dumps(result,ensure_ascii=False,separators=(',',':'),allow_nan=False),encoding='utf-8')
     print('Materialized',len(result['currencies']),'currencies through',result['asOf'])
 
 
