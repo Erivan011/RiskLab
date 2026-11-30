@@ -1,0 +1,71 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+
+/**
+ * Manages focus-trap aware open/close for dialogs and drawers.
+ * Saves the previously-focused element and restores it on close.
+ */
+export function useFocusRestore() {
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  const saveFocus = useCallback(() => {
+    if (typeof document !== 'undefined' && document.activeElement instanceof HTMLElement) {
+      previousFocusRef.current = document.activeElement;
+    }
+  }, []);
+
+  const restoreFocus = useCallback(() => {
+    const el = previousFocusRef.current;
+    previousFocusRef.current = null;
+    if (el && typeof el.focus === 'function') {
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => el.focus());
+      } else {
+        el.focus();
+      }
+    }
+  }, []);
+
+  return { saveFocus, restoreFocus };
+}
+
+/**
+ * Manages the Command Palette (Ctrl+K / Cmd+K / Escape).
+ */
+export function useCommandPalette() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [selectedIdx, setSelectedIdx] = useState(0);
+  const { saveFocus, restoreFocus } = useFocusRestore();
+
+  const open = useCallback(() => {
+    saveFocus();
+    setSelectedIdx(0);
+    setIsOpen(true);
+  }, [saveFocus]);
+
+  const close = useCallback(() => {
+    setIsOpen(false);
+    setQuery('');
+    restoreFocus();
+  }, [restoreFocus]);
+
+  // Reset selection on query / open change
+  useEffect(() => {
+    setSelectedIdx(0);
+  }, [query, isOpen]);
+
+  // Ctrl+K / Cmd+K and Escape
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (isOpen) close();
+        else open();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, open, close]);
+
+  return { isOpen, query, selectedIdx, setQuery, setSelectedIdx, open, close };
+}

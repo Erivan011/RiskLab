@@ -1,2 +1,155 @@
 @import "tailwindcss";
 @source "./App.tsx";
+
+/* ─── Design Tokens ──────────────────────────────────────────────────── */
+:root {
+  --rl-bg-deepest:   #0D0F12;
+  --rl-bg-deep:      #12151B;
+  --rl-bg-card:      #161A22;
+  --rl-bg-elevated:  #1E232D;
+  --rl-border:       #262B36;
+  --rl-border-light: #343B4A;
+  --rl-accent-gold:  #C4A982;
+  --rl-accent-blue:  #5B759B;
+  --rl-text-primary: #FFFFFF;
+  --rl-text-body:    #E5E5DC;
+  --rl-text-muted:   #8B949E;
+  --rl-text-subtle:  #A0A8B6;
+  --rl-success:      #4ADE80;
+  --rl-warning:      #FBB72B;
+  --rl-danger:       #F87171;
+  --rl-info:         #93B4D4;
+  --rl-radius-sm:    6px;
+  --rl-radius-md:    8px;
+  --rl-radius-lg:    12px;
+  --rl-glass-bg:     rgba(22, 26, 34, 0.72);
+  --rl-glass-border: rgba(255, 255, 255, 0.06);
+  --rl-transition:   0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ─── Glassmorphism Card ─────────────────────────────────────────────── */
+.glass-card {
+  background: var(--rl-glass-bg);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  border: 1px solid var(--rl-glass-border);
+  border-radius: var(--rl-radius-md);
+}
+
+/* ─── Smooth tab transitions ─────────────────────────────────────────── */
+.tab-transition {
+  transition: background var(--rl-transition),
+              border-color var(--rl-transition),
+              color var(--rl-transition),
+              box-shadow var(--rl-transition);
+}
+
+/* ─── Hover glow effect for interactive cards ────────────────────────── */
+.hover-glow {
+  transition: box-shadow var(--rl-transition), border-color var(--rl-transition);
+}
+
+.hover-glow:hover {
+  box-shadow: 0 0 20px rgba(91, 117, 155, 0.08),
+              0 0 40px rgba(196, 169, 130, 0.04);
+  border-color: var(--rl-accent-blue);
+}
+
+/* ─── Gradient accent line (navbar top) ──────────────────────────────── */
+.accent-gradient {
+  background: linear-gradient(
+    90deg,
+    var(--rl-accent-gold) 0%,
+    var(--rl-accent-blue) 50%,
+    transparent 100%
+  );
+  height: 1px;
+}
+
+/* ─── Smooth scrollbar ───────────────────────────────────────────────── */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--rl-border);
+  border-radius: 3px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--rl-border-light);
+}
+
+/* ─── Focus ring (consistent accessibility) ──────────────────────────── */
+.focus-ring:focus-visible {
+  outline: 2px solid var(--rl-accent-gold);
+  outline-offset: 2px;
+}
+
+/* ─── Pulse dot for live/active indicators ───────────────────────────── */
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+.pulse-dot {
+  animation: pulseDot 2s ease-in-out infinite;
+}
+
+/* ─── Panel fade-slide ───────────────────────────────────────────────── */
+@keyframes subtleFadeSlide {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-panel {
+  animation: subtleFadeSlide 0.30s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* ─── Wilson bar grow ────────────────────────────────────────────────── */
+@keyframes barGrowIn {
+  from { transform: scaleX(0); transform-origin: left; }
+  to { transform: scaleX(1); transform-origin: left; }
+}
+.animate-wilson-bar {
+  animation: barGrowIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* ─── Shimmer for skeleton loading ───────────────────────────────────── */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.animate-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--rl-bg-elevated) 25%,
+    var(--rl-border) 50%,
+    var(--rl-bg-elevated) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
+/* ─── Badge glow on hover ────────────────────────────────────────────── */
+.badge-glow {
+  transition: box-shadow var(--rl-transition);
+}
+.badge-glow:hover {
+  box-shadow: 0 0 8px rgba(196, 169, 130, 0.25);
+}
+
+/* ─── Reduced motion ─────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .animate-panel,
+  .animate-wilson-bar,
+  .pulse-dot,
+  .animate-shimmer {
+    animation: none !important;
+  }
+  .tab-transition,
+  .hover-glow,
+  .badge-glow {
+    transition: none !important;
+  }
+}
