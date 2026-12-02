@@ -20,16 +20,21 @@ import { ErrorBoundary, StatusBadge, DeltaChip, ToastProvider, toast } from './c
 import { useDebounce } from './hooks/useDebounce';
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import {
+  AlertTriangle,
   ArrowUpDown,
+  CheckCircle2,
   ChevronDown,
   ChevronRight,
   Command,
+  DollarSign,
   Download,
   Pause,
   Play,
   Search,
   SlidersHorizontal,
+  TrendingUp,
   X,
+  Zap,
 } from 'lucide-react';
 import {
   BarChart,
@@ -663,22 +668,31 @@ export default function App({
 
           <nav
             aria-label="Navegação entre aplicações"
-            className="flex flex-wrap items-center gap-3 text-[11px]"
+            className="flex flex-wrap items-center gap-1.5 text-[11px]"
           >
             <a
               href="/"
               aria-current="page"
-              className="text-[#E5E5DC] underline decoration-[#C4A982] underline-offset-4"
+              className="px-2.5 py-1 rounded-[6px] bg-[#1E232D] border border-[#5B759B]/60 text-[#FFFFFF] font-medium"
             >
               Terminal
             </a>
-            <a href="/editorial.html" className="hover:text-[#E5E5DC] transition-colors">
+            <a
+              href="/editorial.html"
+              className="px-2.5 py-1 rounded-[6px] hover:bg-[#161A22] hover:text-[#E5E5DC] transition-colors"
+            >
               Estudo Cambial
             </a>
-            <a href="/analytics.html" className="hover:text-[#E5E5DC] transition-colors">
+            <a
+              href="/analytics.html"
+              className="px-2.5 py-1 rounded-[6px] hover:bg-[#161A22] hover:text-[#E5E5DC] transition-colors"
+            >
               Lab de Risco
             </a>
-            <a href="/data-explorer.html" className="hover:text-[#E5E5DC] transition-colors">
+            <a
+              href="/data-explorer.html"
+              className="px-2.5 py-1 rounded-[6px] hover:bg-[#161A22] hover:text-[#E5E5DC] transition-colors"
+            >
               Explorador de Dados
             </a>
           </nav>
@@ -1000,26 +1014,58 @@ export default function App({
           </div>
 
           {/* Main Body */}
-          <main className="p-6 space-y-6 flex-1 animate-panel" key={`${activeTab}-${pulseTrigger}`}>
-            {/* 4 KPI CARDS MONOCROMÁTICOS COM LEAF ANIMATED NUMBER */}
+          <main
+            className="p-6 space-y-6 flex-1 animate-panel bg-[radial-gradient(ellipse_at_top_right,rgba(91,117,155,0.09),transparent_55%)]"
+            key={`${activeTab}-${pulseTrigger}`}
+          >
+            {/* 4 HERO KPI CARDS COM BARRA DE ACENTO, ÍCONE & RATIO */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="glass-card hover-glow p-4">
-                <div className="text-xs text-[#8B949E] mb-1">Compras faturadas</div>
-                <div className="text-2xl font-bold font-mono text-[#FFFFFF]">
+              <div className="glass-card hover-glow p-4 border-t-2 border-t-[#5B759B] flex flex-col justify-between gap-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-mono uppercase tracking-wider text-[#8B949E]">
+                    Compras faturadas
+                  </span>
+                  <DollarSign className="w-3.5 h-3.5 text-[#5B759B]" aria-hidden="true" />
+                </div>
+                <div className="text-2xl font-bold font-mono text-[#FFFFFF] whitespace-nowrap">
                   {currentSlice.cumOrders ? (
                     <AnimatedNumber value={computedMetrics.adjBilled} format={brl} />
                   ) : (
                     'Sem dados'
                   )}
                 </div>
-                <div className="text-[11px] font-mono text-[#8B949E] mt-1.5">
-                  Orçamento: {brl(currentSlice.cumBudget)}
+                <div className="space-y-1.5">
+                  <div className="flex justify-between text-[11px] font-mono text-[#8B949E]">
+                    <span>Orçamento: {brl(currentSlice.cumBudget)}</span>
+                    <span className="text-[#E5E5DC]">
+                      {currentSlice.cumBudget
+                        ? `${Math.round((computedMetrics.adjBilled / currentSlice.cumBudget) * 100)}%`
+                        : '—'}
+                    </span>
+                  </div>
+                  <div className="w-full h-1 bg-[#0D0F12] rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-[#5B759B]"
+                      style={{
+                        width: `${
+                          currentSlice.cumBudget
+                            ? Math.min(100, Math.round((computedMetrics.adjBilled / currentSlice.cumBudget) * 100))
+                            : 0
+                        }%`,
+                      }}
+                    />
+                  </div>
                 </div>
               </div>
 
-              <div className="glass-card hover-glow p-4">
-                <div className="text-xs text-[#8B949E] mb-1">Desvio contra orçamento</div>
-                <div className="text-2xl font-bold font-mono text-[#C4A982]">
+              <div className="glass-card hover-glow p-4 border-t-2 border-t-[#C4A982] flex flex-col justify-between gap-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-mono uppercase tracking-wider text-[#8B949E]">
+                    Desvio contra orçamento
+                  </span>
+                  <TrendingUp className="w-3.5 h-3.5 text-[#C4A982]" aria-hidden="true" />
+                </div>
+                <div className="text-2xl font-bold font-mono text-[#C4A982] whitespace-nowrap">
                   {currentSlice.cumOrders ? (
                     <AnimatedNumber value={computedMetrics.adjVariance} format={signedBrl} />
                   ) : (
@@ -1029,14 +1075,41 @@ export default function App({
                     ({computedMetrics.adjVariancePct.toFixed(1).replace('.', ',')}%)
                   </span>
                 </div>
-                <div className="text-[11px] font-mono text-[#8B949E] mt-1.5">
-                  Shapley Câmbio: {signedBrl(computedMetrics.adjFx)}
+                <div className="space-y-1.5">
+                  <div className="flex justify-between text-[11px] font-mono text-[#8B949E]">
+                    <span>Shapley Câmbio: {signedBrl(computedMetrics.adjFx)}</span>
+                    <span className="text-[#C4A982]">
+                      {computedMetrics.adjVariance
+                        ? `${Math.round((computedMetrics.adjFx / computedMetrics.adjVariance) * 100)}% FX`
+                        : '0% FX'}
+                    </span>
+                  </div>
+                  <div className="w-full h-1 bg-[#0D0F12] rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-[#C4A982]"
+                      style={{
+                        width: `${
+                          computedMetrics.adjVariance
+                            ? Math.min(
+                                100,
+                                Math.max(0, Math.round((Math.abs(computedMetrics.adjFx) / Math.abs(computedMetrics.adjVariance)) * 100))
+                              )
+                            : 0
+                        }%`,
+                      }}
+                    />
+                  </div>
                 </div>
               </div>
 
-              <div className="glass-card hover-glow p-4">
-                <div className="text-xs text-[#8B949E] mb-1">Entrega pontual (Wilson 95%)</div>
-                <div className="text-2xl font-bold font-mono text-[#FFFFFF]">
+              <div className="glass-card hover-glow p-4 border-t-2 border-t-emerald-500/70 flex flex-col justify-between gap-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-mono uppercase tracking-wider text-[#8B949E]">
+                    Entrega pontual (Wilson 95%)
+                  </span>
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
+                </div>
+                <div className="text-2xl font-bold font-mono text-[#FFFFFF] whitespace-nowrap">
                   {currentSlice.deliveredCount ? (
                     <AnimatedNumber
                       value={computedMetrics.adjOnTime}
@@ -1046,24 +1119,98 @@ export default function App({
                     'Sem desfecho'
                   )}
                 </div>
-                <div className="text-[11px] font-mono text-[#8B949E] mt-1.5">
-                  {currentSlice.onTimeCount} pontuais / {currentSlice.deliveredCount} entregues ·{' '}
-                  {currentSlice.cumOrders} pedidos
+                <div className="space-y-1.5">
+                  <div className="text-[11px] font-mono text-[#8B949E]">
+                    {currentSlice.onTimeCount} pontuais / {currentSlice.deliveredCount} entregues ·{' '}
+                    {currentSlice.cumOrders} pedidos
+                  </div>
+                  <div className="w-full h-1 bg-[#0D0F12] rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-emerald-400/80"
+                      style={{ width: `${Math.min(100, Math.max(0, computedMetrics.adjOnTime))}%` }}
+                    />
+                  </div>
                 </div>
               </div>
 
-              <div className="glass-card hover-glow p-4">
-                <div className="text-xs text-[#8B949E] mb-1">Pagamentos vencidos em aberto</div>
-                <div className="text-2xl font-bold font-mono text-[#C4A982]">
+              <div className="glass-card hover-glow p-4 border-t-2 border-t-amber-500/70 flex flex-col justify-between gap-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-mono uppercase tracking-wider text-[#8B949E]">
+                    Pagamentos vencidos em aberto
+                  </span>
+                  <AlertTriangle className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
+                </div>
+                <div className="text-2xl font-bold font-mono text-[#C4A982] whitespace-nowrap">
                   {currentSlice.cumOrders ? (
                     <AnimatedNumber value={computedMetrics.adjOverdue} format={brl} />
                   ) : (
                     'Sem dados'
                   )}
                 </div>
-                <div className="text-[11px] font-mono text-[#8B949E] mt-1.5">
-                  Saldo sem pagamento observado até o corte
+                <div className="space-y-1.5">
+                  <div className="flex justify-between text-[11px] font-mono text-[#8B949E]">
+                    <span>Saldo sem pagamento até o corte</span>
+                    <span className="text-amber-300">
+                      {openPayablesTotal
+                        ? `${Math.round((computedMetrics.adjOverdue / openPayablesTotal) * 100)}% venc.`
+                        : '0%'}
+                    </span>
+                  </div>
+                  <div className="w-full h-1 bg-[#0D0F12] rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-amber-400/80"
+                      style={{
+                        width: `${
+                          openPayablesTotal
+                            ? Math.min(100, Math.round((computedMetrics.adjOverdue / openPayablesTotal) * 100))
+                            : 0
+                        }%`,
+                      }}
+                    />
+                  </div>
                 </div>
+              </div>
+            </div>
+
+            {/* Executive What-If Presets & Dynamic Risk Insight Bar */}
+            <div className="glass-card px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div className="flex items-center gap-2 text-[#A0A8B6]">
+                <Zap className="w-3.5 h-3.5 text-[#C4A982] shrink-0" aria-hidden="true" />
+                <span className="font-mono text-[11px]">
+                  <strong className="text-[#E5E5DC]">Diagnóstico do recorte:</strong>{' '}
+                  {currentSlice.cumOrders === 0
+                    ? 'Nenhum pedido ativo nos filtros selecionados.'
+                    : `Principal vetor de desvio: ${
+                        [
+                          { n: 'Volume', v: Math.abs(currentSlice.volEffect) },
+                          { n: 'Preço', v: Math.abs(currentSlice.priceEffect) },
+                          { n: 'Câmbio FX', v: Math.abs(computedMetrics.adjFx) },
+                        ].sort((a, b) => b.v - a.v)[0].n
+                      } · Em aberto total: ${brl(openPayablesTotal)}`}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-[#8B949E] mr-1">
+                  Hedge FX rápido:
+                </span>
+                {[0, 50, 80, 100].map((pct) => (
+                  <button
+                    key={pct}
+                    type="button"
+                    onClick={() => {
+                      setHedgeRatioPct(pct);
+                      setPulseTrigger((p) => p + 1);
+                      toast(`Simulação Hedge FX ajustada para ${pct}%`, 'info');
+                    }}
+                    className={`px-2 py-1 rounded text-[11px] font-mono border cursor-pointer tab-transition ${
+                      hedgeRatioPct === pct
+                        ? 'bg-[#1E232D] border-[#C4A982] text-[#C4A982] font-bold'
+                        : 'bg-[#12151B] border-[#262B36] text-[#8B949E] hover:text-[#FFFFFF]'
+                    }`}
+                  >
+                    {pct}%
+                  </button>
+                ))}
               </div>
             </div>
 
@@ -1072,7 +1219,7 @@ export default function App({
             {activeTab === 'overview' && (
               <div className="space-y-6">
                 {/* Executive Shapley 4-Factor Attribution Strip */}
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                   {[
                     { label: 'Fator Câmbio (FX)', val: computedMetrics.adjFx, note: 'Impacto PTAX' },
                     { label: 'Fator Volume', val: currentSlice.volEffect, note: 'Qtd real vs. orçada' },
@@ -1083,14 +1230,14 @@ export default function App({
                       ? Math.round((item.val / computedMetrics.adjVariance) * 100)
                       : 0;
                     return (
-                      <div key={item.label} className="glass-card hover-glow px-4 py-3 space-y-1.5">
+                      <div key={item.label} className="glass-card hover-glow px-4 py-3 space-y-2">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] text-[#8B949E] font-medium">{item.label}</span>
-                          <span className="text-[10px] font-mono text-[#A0A8B6]">
+                          <span className="text-[11px] text-[#E5E5DC] font-medium">{item.label}</span>
+                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#12151B] border border-[#262B36] text-[#A0A8B6]">
                             {computedMetrics.adjVariance ? `${sharePct}%` : '—'}
                           </span>
                         </div>
-                        <div className="flex items-center justify-between gap-2">
+                        <div className="flex flex-col gap-0.5">
                           <DeltaChip value={item.val} format={signedBrl} inline />
                           <span className="text-[10px] font-mono text-[#8B949E]">{item.note}</span>
                         </div>

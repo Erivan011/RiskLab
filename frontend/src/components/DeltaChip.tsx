@@ -36,7 +36,7 @@ export function DeltaChip({ value, format = signedBrl, inline = false }: DeltaCh
 
   if (inline) {
     return (
-      <span style={{ color: color.text }} className="font-mono text-xs flex items-center gap-1">
+      <span style={{ color: color.text }} className="font-mono text-xs inline-flex items-center gap-1 whitespace-nowrap">
         <Icon className="w-3 h-3 flex-shrink-0" aria-hidden="true" />
         {format(value)}
       </span>
@@ -46,7 +46,7 @@ export function DeltaChip({ value, format = signedBrl, inline = false }: DeltaCh
   return (
     <span
       style={{ color: color.text, background: color.bg, borderColor: color.border }}
-      className="font-mono text-[10px] inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] border leading-none"
+      className="font-mono text-[10px] inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] border leading-none whitespace-nowrap"
     >
       <Icon className="w-3 h-3 flex-shrink-0" aria-hidden="true" />
       {format(value)}
