@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@source "./App.tsx";
+@source ".";
 
 /* ─── Design Tokens ──────────────────────────────────────────────────── */
 :root {

@@ -1,5 +1,6 @@
 """Chronological 2026 evaluation of fixed-parameter variance forecasts from SQLite."""
 import argparse
+from contextlib import closing
 import csv
 import json
 import math
@@ -8,7 +9,7 @@ from pathlib import Path
 
 
 def evaluate(database, currency):
-    with sqlite3.connect(database) as db:
+    with closing(sqlite3.connect(database)) as db, db:
         # Inner join across dates ensures the same observations as the browser.
         prices = db.execute('''SELECT q.date, q.price FROM quotes q
           JOIN (SELECT date FROM quotes GROUP BY date HAVING COUNT(DISTINCT currency)=3) d
@@ -46,7 +47,7 @@ if __name__ == '__main__':
     rows = evaluate(args.database, args.currency)
     if args.csv:
         args.csv.parent.mkdir(parents=True, exist_ok=True)
-        with args.csv.open('w', newline='') as f:
+        with args.csv.open('w', newline='', encoding='utf-8') as f:
             writer=csv.DictWriter(f, fieldnames=rows[0].keys()); writer.writeheader(); writer.writerows(rows)
     result=[]
     for model in ['baseline','rolling20','ewma']:

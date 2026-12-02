@@ -1,5 +1,6 @@
 """Incremental, auditable SQLite ingestion for the existing BCB market payload."""
 import argparse
+from contextlib import closing
 from datetime import date, datetime, timezone
 import hashlib
 import json
@@ -33,7 +34,7 @@ def ingest(payload, database):
     if not clean:
         raise ValueError('No valid quotes')
     digest = hashlib.sha256(payload).hexdigest()
-    with sqlite3.connect(database) as db:
+    with closing(sqlite3.connect(database)) as db, db:
         db.executescript('''
         CREATE TABLE IF NOT EXISTS quotes(currency TEXT NOT NULL, date TEXT NOT NULL,
           price REAL NOT NULL CHECK(price>0), PRIMARY KEY(currency,date));

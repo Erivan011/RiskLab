@@ -38,11 +38,12 @@ class TerminalV4Tests(unittest.TestCase):
         path=Path(__file__).resolve().parents[1]/'scripts'/'purchase_pipeline.py'
         spec=importlib.util.spec_from_file_location('purchase_pipeline',path)
         module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
-        import json
+        import contextlib, io, json
         with tempfile.TemporaryDirectory() as d:
             out=Path(d)/'data.json';db=Path(d)/'data.sqlite'
-            module.run(out,db);first=json.loads(out.read_text())
-            module.run(out,db);second=json.loads(out.read_text())
+            with contextlib.redirect_stdout(io.StringIO()):
+                module.run(out,db);first=json.loads(out.read_text(encoding='utf-8'))
+                module.run(out,db);second=json.loads(out.read_text(encoding='utf-8'))
             self.assertEqual(first['run']['changedRows'],800)
             self.assertEqual(second['run']['changedRows'],0)
             self.assertEqual(second['run']['unchangedRows'],800)

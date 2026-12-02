@@ -1,5 +1,6 @@
 """Independent NumPy reference for the portfolio model; optionally persists test rows to SQLite."""
 import argparse
+from contextlib import closing
 import json
 import math
 import sqlite3
@@ -49,11 +50,11 @@ def reference(dataset, policy):
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--output',default=str(ROOT/'tests/portfolio-reference.json'));parser.add_argument('--sqlite')
-    args=parser.parse_args();dataset=json.loads((ROOT/'web/dataset.json').read_text())
+    args=parser.parse_args();dataset=json.loads((ROOT/'web/dataset.json').read_text(encoding='utf-8'))
     results=[reference(dataset,policy) for policy in ['daily','buyhold']]
-    Path(args.output).write_text(json.dumps(results,separators=(',',':')))
+    Path(args.output).write_text(json.dumps(results,separators=(',',':')),encoding='utf-8')
     if args.sqlite:
-        with sqlite3.connect(args.sqlite) as db:
+        with closing(sqlite3.connect(args.sqlite)) as db, db:
             db.execute('DROP TABLE IF EXISTS portfolio_forecasts')
             db.execute('CREATE TABLE portfolio_forecasts(case_id TEXT,date TEXT,training_end TEXT,gross_return REAL,net_return REAL,wealth REAL,benchmark_wealth REAL,var_rate REAL,loss REAL,breach INTEGER,fee_paid REAL,initial_capital REAL,CHECK(training_end<date),PRIMARY KEY(case_id,date))')
             for result in results:
