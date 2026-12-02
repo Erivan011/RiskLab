@@ -100,49 +100,102 @@ async function currentMarket() {
   }
   return pendingMarket;
 }
+const RISKLAB_BUILD = typeof BUILD_ID !== "undefined" ? BUILD_ID : "dev";
+export const buildId = RISKLAB_BUILD;
+function etagMatches(ifNoneMatch, assetEtag) {
+  if (!ifNoneMatch || !assetEtag) return false;
+  const header = ifNoneMatch.trim();
+  if (header === "*") return true;
+  const normalize = (tag) => tag.trim().replace(/^W\//, "");
+  const expected = normalize(assetEtag);
+  return header.split(",").some((candidate) => normalize(candidate) === expected);
+}
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === "/api/java/price") {
-      if (request.method !== "POST") return new Response("POST required", {status:405});
+      if (request.method !== "POST") return new Response("POST required", { status: 405, headers: { "x-risklab-build": RISKLAB_BUILD } });
       const origin = env?.JAVA_RISK_ORIGIN;
-      if (!origin || !/^https:\/\/[a-z0-9-]+\.onrender\.com$/.test(origin)) return Response.json({error:"Java API not configured"},{status:503});
-      if (Number(request.headers.get("content-length") || 0) > 4096) return new Response("Too large",{status:413});
+      if (!origin || !/^https:\/\/[a-z0-9-]+\.onrender\.com$/.test(origin)) return Response.json({ error: "Java API not configured" }, { status: 503, headers: { "x-risklab-build": RISKLAB_BUILD } });
+      if (Number(request.headers.get("content-length") || 0) > 4096) return new Response("Too large", { status: 413, headers: { "x-risklab-build": RISKLAB_BUILD } });
       const bytes = new Uint8Array(await request.arrayBuffer());
-      if (bytes.length > 4096) return new Response("Too large",{status:413});
+      if (bytes.length > 4096) return new Response("Too large", { status: 413, headers: { "x-risklab-build": RISKLAB_BUILD } });
       try {
-        const upstream = await fetch(origin + "/api/price", {method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:bytes,signal:AbortSignal.timeout(18000),redirect:"error"});
-        if (!upstream.ok) return Response.json({error:"Java API rejected input"},{status:upstream.status===400?400:502});
-        const data=await upstream.json();
-        if(data.engine!=="java-bigdecimal"||![data.baseline,data.stressed,data.impact].every(Number.isFinite)) throw Error("Invalid upstream");
-        return Response.json(data,{headers:{"cache-control":"no-store"}});
-      } catch {return Response.json({error:"Java API unavailable"},{status:502});}
+        const upstream = await fetch(origin + "/api/price", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: bytes, signal: AbortSignal.timeout(18000), redirect: "error" });
+        if (!upstream.ok) return Response.json({ error: "Java API rejected input" }, { status: upstream.status === 400 ? 400 : 502, headers: { "x-risklab-build": RISKLAB_BUILD } });
+        const data = await upstream.json();
+        if (data.engine !== "java-bigdecimal" || ![data.baseline, data.stressed, data.impact].every(Number.isFinite)) throw Error("Invalid upstream");
+        return Response.json(data, { headers: { "cache-control": "no-store", "x-risklab-build": RISKLAB_BUILD } });
+      } catch {
+        return Response.json({ error: "Java API unavailable" }, { status: 502, headers: { "x-risklab-build": RISKLAB_BUILD } });
+      }
     }
     if (!["GET", "HEAD"].includes(request.method))
-      return new Response("Método não permitido", { status: 405 });
+      return new Response("Método não permitido", { status: 405, headers: { "x-risklab-build": RISKLAB_BUILD } });
+    if (url.pathname === "/healthz") {
+      return new Response(
+        request.method === "HEAD" ? null : JSON.stringify({ status: "ok" }),
+        {
+          headers: {
+            "content-type": "application/json; charset=utf-8",
+            "cache-control": "no-store",
+            "x-content-type-options": "nosniff",
+            "x-risklab-build": RISKLAB_BUILD,
+          },
+        },
+      );
+    }
+    if (url.pathname === "/api/version") {
+      const payload = {
+        buildId: RISKLAB_BUILD,
+        assetCount: Object.keys(ASSETS).length,
+        nodeVersion: typeof process !== "undefined" && process?.version ? process.version : null,
+      };
+      return new Response(
+        request.method === "HEAD" ? null : JSON.stringify(payload),
+        {
+          headers: {
+            "content-type": "application/json; charset=utf-8",
+            "cache-control": "no-store",
+            "x-content-type-options": "nosniff",
+            "x-risklab-build": RISKLAB_BUILD,
+          },
+        },
+      );
+    }
     if (url.pathname === "/api/market") {
       const data = await currentMarket();
-      const response = Response.json(data, {
-        headers: {
-          "cache-control": "public, max-age=900",
-          "x-content-type-options": "nosniff",
+      return new Response(
+        request.method === "HEAD" ? null : JSON.stringify(data),
+        {
+          headers: {
+            "content-type": "application/json",
+            "cache-control": "public, max-age=900",
+            "x-content-type-options": "nosniff",
+            "x-risklab-build": RISKLAB_BUILD,
+          },
         },
-      });
-      return response;
+      );
     }
     const path = ["/", "/index.html"].includes(url.pathname) ? "/terminal.html" : url.pathname;
     const asset = ASSETS[path];
-    if (!asset) return new Response("Não encontrado", { status: 404 });
+    if (!asset) return new Response("Não encontrado", { status: 404, headers: { "x-risklab-build": RISKLAB_BUILD } });
+    const isHtml = path.endsWith(".html");
+    const isImmutable = !isHtml && Boolean(asset.hash) && url.searchParams.get("v") === asset.hash;
+    const headers = {
+      "content-type": asset.type,
+      "cache-control": isImmutable ? "public, max-age=31536000, immutable" : "no-cache",
+      ...(asset.etag ? { etag: asset.etag } : {}),
+      "x-risklab-build": RISKLAB_BUILD,
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "strict-origin-when-cross-origin",
+    };
+    if (asset.etag && etagMatches(request.headers.get("if-none-match"), asset.etag)) {
+      return new Response(null, { status: 304, headers });
+    }
     const body = asset.encoding === "base64"
       ? Uint8Array.from(atob(asset.body), character => character.charCodeAt(0))
       : asset.body;
-    return new Response(request.method === "HEAD" ? null : body, {
-      headers: {
-        "content-type": asset.type,
-        "cache-control": "no-cache",
-        "x-content-type-options": "nosniff",
-        "referrer-policy": "strict-origin-when-cross-origin",
-      },
-    });
+    return new Response(request.method === "HEAD" ? null : body, { headers });
   },
 };

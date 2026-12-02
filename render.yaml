@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: risklab-trade-erivan
+    runtime: docker
+    dockerfilePath: ./Dockerfile.web
+    dockerContext: .
+    healthCheckPath: /healthz
+    branch: main
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "8080"
+      - key: JAVA_RISK_ORIGIN
+        sync: false

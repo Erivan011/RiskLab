@@ -1,8 +1,11 @@
 FROM node:24-alpine
 WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --include=dev && node -e "const fs=require('node:fs'),c=require('node:crypto');fs.writeFileSync('node_modules/.risklab-lock-hash',c.createHash('sha256').update(fs.readFileSync('package-lock.json')).digest('hex'))"
 COPY . .
-RUN npm ci --include=dev && npm run build
+RUN npm run build && npm run validate
 ENV NODE_ENV=production PORT=8080
 USER node
 EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||8080)+'/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 CMD ["node", "scripts/render-server.mjs"]

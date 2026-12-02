@@ -1,14 +1,22 @@
 import http from 'node:http';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
-import worker from '../worker/index.js';
+import worker, { buildId } from '../worker/index.js';
 
 // Reuse the production request handler so both hosts serve identical APIs/assets.
 const server = http.createServer(async (req, res) => {
   try {
-    if (req.url === '/healthz') {
-      res.writeHead(200, { 'content-type': 'text/plain' });
-      res.end('ok');
+    const parsedUrl = new URL(req.url || '/', 'http://localhost');
+    const method = req.method || 'GET';
+    if (parsedUrl.pathname === '/healthz' && (method === 'GET' || method === 'HEAD')) {
+      res.writeHead(200, {
+        'content-type': 'text/plain; charset=utf-8',
+        'cache-control': 'no-store',
+        'x-content-type-options': 'nosniff',
+        ...(buildId ? { 'x-risklab-build': buildId } : {}),
+      });
+      if (method === 'HEAD') res.end();
+      else res.end('ok');
       return;
     }
     const chunks = [];
@@ -22,8 +30,7 @@ const server = http.createServer(async (req, res) => {
       }
       chunks.push(chunk);
     }
-    const method = req.method || 'GET';
-    const request = new Request(new URL(req.url, 'http://localhost'), {
+    const request = new Request(parsedUrl, {
       method,
       headers: req.headers,
       ...(!['GET', 'HEAD'].includes(method) ? { body: Buffer.concat(chunks) } : {}),

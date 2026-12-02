@@ -580,13 +580,21 @@ test('T1-9.4 FA-9: design/editorial-model.mjs and web/editorial-model.mjs remain
 test('T1-9.5 FA-9: web/terminal.html references bundled JS/CSS assets with no Vite dev /src/ refs', async () => {
   const html = await fs.readFile(path.resolve(REPO_ROOT, 'web/terminal.html'), 'utf8');
   assert.doesNotMatch(html, /\/src\/main\.tsx/);
-  assert.match(html, /src="\/terminal-react\.mjs"/);
-  assert.match(html, /href="\/terminal-react\.css"/);
+  const jsMatch = html.match(/src="(\/terminal-react\.mjs\?v=[0-9a-f]{8})"/);
+  const cssMatch = html.match(/href="(\/terminal-react\.css\?v=[0-9a-f]{8})"/);
+  assert.ok(jsMatch, 'terminal.html must reference versioned /terminal-react.mjs?v=<8hex>');
+  assert.ok(cssMatch, 'terminal.html must reference versioned /terminal-react.css?v=<8hex>');
   const srv = await startIsolatedWorkerServer();
   try {
+    for (const asset of [jsMatch[1], cssMatch[1]]) {
+      const res = await fetch(`${srv.url}${asset}`);
+      assert.equal(res.status, 200, asset);
+      assert.equal(res.headers.get('cache-control'), 'public, max-age=31536000, immutable', asset);
+    }
     for (const asset of ['/terminal-react.mjs', '/terminal-react.css']) {
       const res = await fetch(`${srv.url}${asset}`);
       assert.equal(res.status, 200, asset);
+      assert.equal(res.headers.get('cache-control'), 'no-cache', asset);
     }
   } finally {
     await srv.close();

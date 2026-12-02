@@ -9,3 +9,14 @@ analysis/data
 analysis/reports
 java-risk/out
 *.zip
+dist
+worker/index.js
+web/terminal.html
+web/terminal-react.*
+web/terminal-react-*
+web/react-build
+.tmp-chrome-test
+*.sqlite
+**/*.sqlite
+.DS_Store
+Thumbs.db
