@@ -9,6 +9,7 @@ export interface TimelineState {
 export interface TimelineActions {
   setTimelineIdx: (idx: number) => void;
   setIsPlayingTimeline: (v: boolean) => void;
+  scrubTo: (idx: number) => void;
   startReplay: () => void;
   stopReplay: () => void;
   toggleReplay: () => void;
@@ -49,6 +50,11 @@ export function useTimeline(initialIdx = MAX_IDX): TimelineState & TimelineActio
     };
   }, [isPlayingTimeline]);
 
+  const scrubTo = useCallback((idx: number) => {
+    setIsPlayingTimeline(false);
+    setTimelineIdx(Math.min(MAX_IDX, Math.max(MIN_IDX, Math.round(idx))));
+  }, []);
+
   const startReplay = useCallback(() => {
     setTimelineIdx(MIN_IDX);
     setIsPlayingTimeline(true);
@@ -59,11 +65,13 @@ export function useTimeline(initialIdx = MAX_IDX): TimelineState & TimelineActio
   }, []);
 
   const toggleReplay = useCallback(() => {
-    setIsPlayingTimeline((prev) => {
-      if (!prev) setTimelineIdx(MIN_IDX);
-      return !prev;
-    });
-  }, []);
+    if (isPlayingTimeline) {
+      setIsPlayingTimeline(false);
+    } else {
+      setTimelineIdx(MIN_IDX);
+      setIsPlayingTimeline(true);
+    }
+  }, [isPlayingTimeline]);
 
   const pulse = useCallback(() => setPulseTrigger((p) => p + 1), []);
 
@@ -73,6 +81,7 @@ export function useTimeline(initialIdx = MAX_IDX): TimelineState & TimelineActio
     pulseTrigger,
     setTimelineIdx,
     setIsPlayingTimeline,
+    scrubTo,
     startReplay,
     stopReplay,
     toggleReplay,

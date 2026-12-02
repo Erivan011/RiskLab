@@ -6,20 +6,20 @@ interface SkeletonProps {
 
 /**
  * Animated skeleton shimmer for loading states.
- * Drop it anywhere you would have an empty placeholder.
+ * Uses `.animate-shimmer` from style.css (respects prefers-reduced-motion).
  */
 export function Skeleton({ className = '' }: SkeletonProps) {
   return (
     <div
       aria-hidden="true"
-      className={`bg-[#1E232D] rounded animate-pulse ${className}`}
+      className={`bg-[var(--rl-bg-elevated)] rounded animate-shimmer ${className}`}
     />
   );
 }
 
 export function SkeletonCard({ rows = 3 }: { rows?: number }) {
   return (
-    <div className="bg-[#161A22] border border-[#262B36] rounded-lg p-5 space-y-3">
+    <div className="rl-panel p-5 space-y-3">
       <Skeleton className="h-4 w-40" />
       <Skeleton className="h-3 w-64" />
       <div className="pt-1 space-y-2">

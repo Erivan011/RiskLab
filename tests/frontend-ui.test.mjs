@@ -31,6 +31,9 @@ const animMod = await vite.ssrLoadModule('/src/AnimatedNumber.tsx');
 const quantMod = await vite.ssrLoadModule('/src/Quant.tsx');
 const globalMod = await vite.ssrLoadModule('/src/GlobalExposure.tsx');
 const pipelineMod = await vite.ssrLoadModule('/src/Pipeline.tsx');
+const formatMod = await vite.ssrLoadModule('/src/utils/format.ts');
+const compMod = await vite.ssrLoadModule('/src/components/index.ts');
+const ndfMod = await vite.ssrLoadModule('/src/views/NdfCarryView.tsx');
 
 const App = appMod.default;
 const { formatCompactBrl, filterAndSortOrders } = appMod;
@@ -38,6 +41,9 @@ const { AnimatedNumber, prefersReducedMotion } = animMod;
 const { Quant } = quantMod;
 const { GlobalExposure } = globalMod;
 const { Pipeline } = pipelineMod;
+const { brlExact, signedBrlExact, signedCompactBrl, percentSigned, num, percent, percentPrecise, pValue } = formatMod;
+const { DeltaChip, SortableTh, TerminalShell } = compMod;
+const { NdfCarryView } = ndfMod;
 
 test('Overview SSR renders navigation, aria attributes, Payables Aging, Categories, and CSV export', () => {
   const html = renderToStaticMarkup(React.createElement(App));
@@ -259,4 +265,244 @@ test('GlobalExposure and Pipeline SSR render matrix totals, aria-pressed, and pi
   assert.ok(pipeHtml.includes('DA ORIGEM À DECISÃO'));
   assert.ok(pipeHtml.includes('Conferência do histórico completo'));
   assert.ok(pipeHtml.includes('800'));
+});
+
+test('M2 format.ts helpers handle -0, near-zero, and signed formatting without sign glitches', () => {
+  assert.equal(brlExact(-0), 'R$ 0,00');
+  assert.equal(brlExact(-0.001), 'R$ 0,00');
+  assert.equal(brlExact(12798.36), 'R$ 12.798,36');
+  assert.equal(signedBrlExact(-0), '+R$ 0,00');
+  assert.equal(signedBrlExact(-12798.36), '-R$ 12.798,36');
+  assert.equal(signedCompactBrl(-0), 'R$ 0');
+  assert.equal(signedCompactBrl(-1500000), '-R$ 1,5M');
+  assert.equal(signedCompactBrl(42000), '+R$ 42k');
+  assert.equal(percentSigned(-0), '0,0%');
+  assert.equal(percentSigned(7.74, 1), '+7,7%');
+  assert.equal(percentSigned(-3.21, 1), '-3,2%');
+});
+
+test('M2 DeltaChip and SortableTh preserve WAI-ARIA and sign-safety contracts', () => {
+  const chipHtml = renderToStaticMarkup(
+    React.createElement(DeltaChip, { value: -0 })
+  );
+  assert.ok(!chipHtml.includes('+-') && !chipHtml.includes('-+'));
+  assert.ok(chipHtml.includes('R$ 0'));
+
+  const thHtml = renderToStaticMarkup(
+    React.createElement(
+      'table',
+      null,
+      React.createElement(
+        'thead',
+        null,
+        React.createElement(
+          'tr',
+          null,
+          React.createElement(
+            SortableTh,
+            {
+              sortKey: 'billedBrl',
+              currentSort: { key: 'billedBrl', dir: 'desc' },
+              onToggle: () => {},
+              align: 'right',
+            },
+            'Faturado'
+          )
+        )
+      )
+    )
+  );
+  assert.match(thHtml, /<th[^>]*aria-sort="descending"/);
+  assert.doesNotMatch(thHtml, /<button[^>]*aria-sort=/);
+});
+
+test('M2 Overview, NDF Tenor Ladder, GARCH Regime, Basel Traffic Light, and #orderSearch SSR contracts', () => {
+  const overviewHtml = renderToStaticMarkup(React.createElement(App));
+  assert.ok(overviewHtml.includes('Residual:'));
+  assert.ok(overviewHtml.includes('Distribuição percentual do aging em aberto'));
+
+  const tab3Html = renderToStaticMarkup(
+    React.createElement(App, { initialTab: 'ndf_carry_garch' })
+  );
+  assert.ok(tab3Html.includes('Curva de Sensibilidade por Prazo (Tenor Ladder)'));
+  assert.ok(tab3Html.includes('Breakeven cambial em 63 DU'));
+  assert.ok(tab3Html.includes('Matriz de Cobertura sobre Exposição Aberta'));
+  assert.ok(tab3Html.includes('Indicador de Regime GARCH(1,1)'));
+  assert.ok(tab3Html.includes('Regime Elevado / Estresse'));
+
+  const btHtml = renderToStaticMarkup(
+    React.createElement(Quant, { report: quantReport, currency: 'USD', mode: 'backtest' })
+  );
+  assert.ok(btHtml.includes('Semáforo Basileia'));
+  assert.ok(btHtml.includes('Amarelo'));
+  assert.ok(btHtml.includes('Verde'));
+  assert.ok(btHtml.includes('Rejeita H₀ (p&lt;0,05)'));
+  assert.ok(btHtml.includes('Não rejeita (p≥0,05)'));
+  assert.ok(btHtml.includes('ES / VaR'));
+
+  const tab4Html = renderToStaticMarkup(
+    React.createElement(App, { initialTab: 'suppliers_orders' })
+  );
+  assert.ok(tab4Html.includes('id="orderSearch"'));
+});
+
+test('M2 Iteration 2: format.ts guards -0, near-zero, and non-finite inputs across num/percent/percentPrecise/pValue', () => {
+  assert.equal(num(-0, 2), '0,00');
+  assert.equal(num(-0.001, 2), '0,00');
+  assert.equal(percent(-0), '0%');
+  assert.equal(percent(-0.0001), '0%');
+  assert.equal(percentPrecise(-0), '0%');
+  assert.equal(percentPrecise(-0.00001), '0%');
+
+  for (const bad of [NaN, Infinity, -Infinity]) {
+    assert.equal(num(bad, 1), 'Não estimável');
+    assert.equal(percent(bad), 'Não estimável');
+    assert.equal(percentPrecise(bad), 'Não estimável');
+    assert.equal(pValue(bad), 'Não estimável');
+    assert.ok(!num(bad, 1).includes('∞') && !num(bad, 1).includes('NaN'));
+    assert.ok(!percent(bad).includes('∞') && !percent(bad).includes('NaN'));
+  }
+});
+
+test('M2 Iteration 2: Quant guards non-finite halfLife and expectedBreaches without ∞ or NaN', () => {
+  const degenReport = structuredClone(quantReport);
+  degenReport.currencies.USD.volatility.parameters.halfLife = Infinity;
+  degenReport.currencies.USD.backtests.gaussian.expectedBreaches = undefined;
+
+  const volHtml = renderToStaticMarkup(
+    React.createElement(Quant, { report: degenReport, currency: 'USD', mode: 'volatility' })
+  );
+  assert.ok(volHtml.includes('Não estacionário (α+β ≥ 1)'));
+  assert.ok(!volHtml.includes('∞'));
+  assert.ok(!volHtml.includes('NaN'));
+
+  const btHtml = renderToStaticMarkup(
+    React.createElement(Quant, { report: degenReport, currency: 'USD', mode: 'backtest' })
+  );
+  assert.ok(!btHtml.includes('NaN'));
+  assert.ok(!btHtml.includes('∞'));
+});
+
+test('M2 Iteration 2: Hero KPI mitigation badge is sign-safe across all 10 currencies (incl. CNY & BRL) and avoids duplicate % at 0% hedge', () => {
+  const cnyHtml = renderToStaticMarkup(
+    React.createElement(App, { initialCurrencyFilter: 'CNY', initialHedgeRatioPct: 50 })
+  );
+  assert.ok(cnyHtml.includes('+R$ 4.844,00 mitig.'), `Expected +R$ 4.844,00 mitig. in CNY HTML`);
+  assert.ok(!cnyHtml.includes('-R$ -'));
+
+  const brlHtml = renderToStaticMarkup(
+    React.createElement(App, { initialCurrencyFilter: 'BRL', initialHedgeRatioPct: 50 })
+  );
+  assert.ok(brlHtml.includes('R$ 0,00 mitig.'), `Expected R$ 0,00 mitig. in BRL HTML`);
+  assert.ok(!brlHtml.includes('-R$ 0'));
+
+  for (const cur of dataset.currencies) {
+    for (const hedge of [0, 50]) {
+      const html = renderToStaticMarkup(
+        React.createElement(App, { initialCurrencyFilter: cur, initialHedgeRatioPct: hedge })
+      );
+      assert.ok(!html.includes('-R$ -'), `Double-minus found for ${cur} hedge=${hedge}`);
+      assert.doesNotMatch(
+        html,
+        /-R\$\s*0(?:,00)?(?![,\d])/,
+        `Negative zero BRL found for ${cur} hedge=${hedge}`
+      );
+      assert.ok(!html.includes('+-') && !html.includes('-+'), `Sign glitch found for ${cur} hedge=${hedge}`);
+    }
+  }
+
+  // At 0% hedge, badge shows signed variance % and secondaryValue should not duplicate it
+  const zeroHedgeHtml = renderToStaticMarkup(
+    React.createElement(App, { initialCurrencyFilter: 'USD', initialHedgeRatioPct: 0 })
+  );
+  assert.ok(!zeroHedgeHtml.includes('(+7,7%)') && !zeroHedgeHtml.includes('(7,7%)'));
+});
+
+test('M2 Iteration 2: TerminalShell <main> keys on activeTab (not pulseTrigger) and NdfCarryView disables non-zero presets on zero exposure', () => {
+  const shellSrc = readFileSync(
+    new URL('../frontend/src/components/TerminalShell.tsx', import.meta.url),
+    'utf8'
+  );
+  assert.match(shellSrc, /<main[\s\S]*?key=\{activeTab\}/);
+  assert.doesNotMatch(shellSrc, /key=\{pulseKey\}/);
+
+  const shellA = renderToStaticMarkup(
+    React.createElement(
+      TerminalShell,
+      {
+        activeTab: 'overview',
+        onSelectTab: () => {},
+        timelineIdx: 10,
+        currentSliceLabel: 'out. de 2026',
+        isPlayingTimeline: false,
+        onToggleReplay: () => {},
+        onScrubTimeline: () => {},
+        hedgeRatioPct: 0,
+        onHedgeRatioChange: () => {},
+        fxSaved: 0,
+        currencyFilter: 'ALL',
+        onCurrencyChange: () => {},
+        countryFilter: 'ALL',
+        onCountryChange: () => {},
+        categoryFilter: 'ALL',
+        onCategoryChange: () => {},
+        crossFilteredSupplier: 'ALL',
+        onClearSupplier: () => {},
+        activeFilterCount: 0,
+        onResetAllFilters: () => {},
+        currencies: ['USD'],
+        countries: ['China'],
+        categories: ['Sensores'],
+        filteredOrdersCount: 10,
+        onExportCsv: () => {},
+        onOpenCommandPalette: () => {},
+        datasetMeta: {
+          rows: 800,
+          countriesCount: 6,
+          currenciesCount: 10,
+          asOf: '2026-10-31',
+          sha256: 'abc1234',
+        },
+        reportAsOf: '2026-10-31',
+        pulseKey: 'overview-0',
+      },
+      React.createElement('div', null, 'child')
+    )
+  );
+  assert.ok(shellA.includes('<main'));
+
+  const zeroExpHtml = renderToStaticMarkup(
+    React.createElement(NdfCarryView, {
+      report: quantReport,
+      currencyFilter: 'USD',
+      cdiRatePct: 11.25,
+      sofrCupomPct: 4.85,
+      ndfNotionalOverride: null,
+      computedMetrics: {
+        adjBilled: 0,
+        adjVariance: 0,
+        adjVariancePct: 0,
+        adjFx: 0,
+        fxSaved: 0,
+        adjOnTime: 0,
+        adjOverdue: 0,
+        ndfCurrency: 'USD',
+        openNdfFcy: 0,
+        openNdfBrl: 0,
+        effectiveNdfNotional: 0,
+        spotPtax: 5.342,
+        forwardNdfRate: 5.4206,
+        forwardPoints: 0.0786,
+        carryCostBrl: 0,
+        waterfallBridge: [],
+      },
+      onCdiRateChange: () => {},
+      onSofrCupomChange: () => {},
+      onNdfNotionalChange: () => {},
+      onSelectCurrency: () => {},
+    })
+  );
+  const disabledBtns = zeroExpHtml.match(/<button[^>]*disabled=""[^>]*>(50|80|100)%<\/button>/g) ?? [];
+  assert.equal(disabledBtns.length, 3, 'Expected 50%, 80%, and 100% presets disabled when openNdfFcy === 0');
+  assert.doesNotMatch(zeroExpHtml, /<button[^>]*disabled=""[^>]*>0%<\/button>/);
 });

@@ -1,6 +1,5 @@
 /**
  * Centralized TypeScript interfaces for RiskLab.
- * Replace loose `any` types with these throughout the codebase.
  */
 
 // ─── Purchase Orders ──────────────────────────────────────────────────────────
@@ -26,7 +25,7 @@ export interface OrderSortState {
   dir: 'asc' | 'desc';
 }
 
-export interface PurchaseOrder {
+export interface PurchaseOrderDetail {
   country: string;
   poId: string;
   sku: string;
@@ -54,8 +53,10 @@ export interface PurchaseOrder {
   delayDays: number;
   status: OrderStatus;
   sha256: string;
-  actualBrl: number;
+  actualBrl?: number;
 }
+
+export type PurchaseOrder = PurchaseOrderDetail;
 
 // ─── Scope / Filters ─────────────────────────────────────────────────────────
 
@@ -73,32 +74,75 @@ export const EMPTY_SCOPE: DataScope = {
   country: '',
 };
 
-// ─── Monthly Slice ────────────────────────────────────────────────────────────
+// ─── Monthly Slice & Category Breakdown ───────────────────────────────────────
 
 export interface AgePayable {
-  bucket: string;
+  label: string;
   value: number;
+  count: number;
+}
+
+export interface CategoryBreakdown {
+  category: string;
+  orders: number;
+  budgetBrl: number;
+  actualBrl: number;
+  varianceBrl: number;
+  variancePct: number;
+  fxEffectBrl: number;
+  share: number;
 }
 
 export interface MonthlySlice {
+  monthIdx: number;
   label: string;
+  cumOrders: number;
+  deliveredCount: number;
+  onTimeCount: number;
   cumBudget: number;
   cumBilled: number;
+  cumVariance: number;
   fxEffect: number;
   volEffect: number;
   priceEffect: number;
   mixEffect: number;
+  roundingBrl: number;
+  pureMixEffect: number;
   onTimePct: number;
   overdueBrl: number;
   agePayables: AgePayable[];
+  categories: CategoryBreakdown[];
+  ptaxUsd: number;
+  residual: number;
+}
+
+export interface MonthlyChartPoint {
+  mes: string;
+  Orcado: number;
+  Faturado: number;
+  DerivaFX: number;
 }
 
 // ─── Supplier ─────────────────────────────────────────────────────────────────
 
 export interface SupplierEntry {
-  supplier: string;
-  country?: string;
-  currency?: string;
+  id: string;
+  name: string;
+  country: string;
+  currency: string;
+  category: string;
+  delivered: number;
+  totalOrders: number;
+  onTimePct: number;
+  wilsonLower: number;
+  wilsonUpper: number;
+  avgDelayDays: number;
+  overduePending: number;
+  exposedBrl: number;
+  billedBrl: number;
+  budgetBrl: number;
+  fxDriftBrl: number;
+  sparkline: number[];
 }
 
 // ─── Terminal Tabs ────────────────────────────────────────────────────────────
@@ -119,7 +163,15 @@ export interface Command {
   run: () => void;
 }
 
-// ─── Computed Metrics ─────────────────────────────────────────────────────────
+// ─── Computed Metrics & Cost Bridge ───────────────────────────────────────────
+
+export interface WaterfallStep {
+  etapa: string;
+  BaseInvisivel: number;
+  Delta: number;
+  signed: number;
+  Tipo: 'TOTAL' | 'SAND' | 'SLATE' | 'MUTED' | string;
+}
 
 export interface ComputedMetrics {
   adjBilled: number;
@@ -138,12 +190,6 @@ export interface ComputedMetrics {
   forwardPoints: number;
   carryCostBrl: number;
   waterfallBridge: WaterfallStep[];
-}
-
-export interface WaterfallStep {
-  label: string;
-  value: number;
-  cumulative: number;
 }
 
 // ─── Global Exposure Group ────────────────────────────────────────────────────
@@ -187,6 +233,8 @@ export interface VolatilityScore {
 }
 
 export interface VolatilityParameters {
+  initial?: number;
+  omega?: number;
   alpha: number;
   beta: number;
   lambda_: number;
@@ -226,6 +274,9 @@ export interface QuantReport {
   generatedAt: string;
   sourceSha256: string;
   window: number;
+  confidence?: number;
+  dfStudent?: number;
+  evaluationStart?: string;
   currencies: Record<string, CurrencyReport>;
 }
 
@@ -235,6 +286,7 @@ export interface AppProps {
   initialTab?: TerminalTab;
   initialTimelineIdx?: number;
   initialHedgeRatioPct?: number;
+  initialCurrencyFilter?: string;
   initialCommandOpen?: boolean;
   initialCommandQuery?: string;
   initialOrderPoId?: string | null;
@@ -252,23 +304,23 @@ export const STATUS_LABELS: Record<OrderStatusFilter, string> = {
 
 export const STATUS_COLOR: Record<OrderStatus, { bg: string; text: string; border: string }> = {
   OVERDUE_PENDING: {
-    bg: 'rgba(239,68,68,0.12)',
+    bg: 'rgba(248, 113, 113, 0.12)',
     text: '#F87171',
-    border: 'rgba(239,68,68,0.3)',
+    border: 'rgba(248, 113, 113, 0.30)',
   },
   DELIVERED_LATE: {
-    bg: 'rgba(245,158,11,0.12)',
-    text: '#FBB72B',
-    border: 'rgba(245,158,11,0.3)',
+    bg: 'rgba(251, 191, 36, 0.12)',
+    text: '#FBBF24',
+    border: 'rgba(251, 191, 36, 0.30)',
   },
   DELIVERED_ON_TIME: {
-    bg: 'rgba(34,197,94,0.12)',
-    text: '#4ADE80',
-    border: 'rgba(34,197,94,0.3)',
+    bg: 'rgba(52, 211, 153, 0.12)',
+    text: '#34D399',
+    border: 'rgba(52, 211, 153, 0.30)',
   },
   PENDING: {
-    bg: 'rgba(91,117,155,0.15)',
+    bg: 'rgba(91, 141, 239, 0.14)',
     text: '#93B4D4',
-    border: 'rgba(91,117,155,0.35)',
+    border: 'rgba(91, 141, 239, 0.32)',
   },
 };

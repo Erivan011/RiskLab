@@ -1,5 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import type { PurchaseOrder, OrderStatusFilter, OrderSortKey, OrderSortState } from '../types';
+import type {
+  PurchaseOrderDetail,
+  OrderStatusFilter,
+  OrderSortKey,
+  OrderSortState,
+} from '../types';
+import { normalizeText } from '../utils/format';
 import { useDebounce } from './useDebounce';
 
 export interface OrdersFilterState {
@@ -20,11 +26,8 @@ export interface OrdersFilterActions {
 
 const PAGE_SIZE = 30;
 
-const normalizeText = (s: string) =>
-  s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-
 export function filterAndSortOrders(
-  ordersList: PurchaseOrder[],
+  ordersList: PurchaseOrderDetail[],
   {
     search,
     status,
@@ -34,7 +37,7 @@ export function filterAndSortOrders(
     status: OrderStatusFilter;
     sort: OrderSortState;
   }
-): PurchaseOrder[] {
+): PurchaseOrderDetail[] {
   const q = normalizeText(search.trim());
   const filtered = ordersList.filter((po) => {
     if (status !== 'ALL' && po.status !== status) return false;
@@ -45,8 +48,8 @@ export function filterAndSortOrders(
 
   const factor = sort.dir === 'asc' ? 1 : -1;
   return [...filtered].sort((a, b) => {
-    const av = a[sort.key as keyof PurchaseOrder];
-    const bv = b[sort.key as keyof PurchaseOrder];
+    const av = a[sort.key];
+    const bv = b[sort.key];
     if (typeof av === 'number' && typeof bv === 'number') {
       return (av - bv) * factor;
     }
@@ -56,9 +59,9 @@ export function filterAndSortOrders(
 
 /**
  * Encapsulates order search, filtering, sorting and pagination.
- * Uses debounced search to avoid re-filtering on every keystroke.
+ * Uses 180ms debounced search to avoid re-filtering on every keystroke.
  */
-export function useOrders(filteredOrders: PurchaseOrder[], resetDeps: unknown[]) {
+export function useOrders(filteredOrders: PurchaseOrderDetail[], resetDeps: unknown[]) {
   const [orderSearch, setOrderSearch] = useState('');
   const [orderStatusFilter, setOrderStatusFilter] = useState<OrderStatusFilter>('ALL');
   const [orderSort, setOrderSort] = useState<OrderSortState>({
@@ -67,12 +70,11 @@ export function useOrders(filteredOrders: PurchaseOrder[], resetDeps: unknown[])
   });
   const [orderLimit, setOrderLimit] = useState(PAGE_SIZE);
 
-  const debouncedSearch = useDebounce(orderSearch, 200);
+  const debouncedSearch = useDebounce(orderSearch, 180);
 
-  // Reset pagination when any filter/sort/dep changes
   React.useEffect(() => {
     setOrderLimit(PAGE_SIZE);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [...resetDeps, debouncedSearch, orderStatusFilter, orderSort]);
 
   const toggleSort = (key: OrderSortKey) => {

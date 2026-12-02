@@ -1,44 +1,53 @@
 import React from 'react';
 import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
+import { signedCompactBrl } from '../utils/format';
 
 interface DeltaChipProps {
   /** The delta value in BRL */
   value: number;
-  /** Format function (defaults to signed BRL) */
+  /** Format function (defaults to signed compact BRL) */
   format?: (n: number) => string;
   /** Show inline or as a standalone chip */
   inline?: boolean;
 }
 
-const signedBrl = (n: number) => {
-  const abs = Math.abs(n);
-  const sign = n > 0 ? '+' : n < 0 ? '-' : '';
-  if (abs >= 1_000_000) return `${sign}R$ ${(abs / 1_000_000).toFixed(1).replace('.', ',')}M`;
-  if (abs >= 1_000) return `${sign}R$ ${Math.round(abs / 1_000)}k`;
-  return `${sign}R$ ${Math.round(abs)}`;
-};
-
 /**
- * Color-coded delta chip: green for positive (savings), red for negative (overrun).
- * Includes a trend icon for quick scanning.
+ * Color-coded delta chip: emerald for negative (savings), coral for positive (cost overrun).
+ * Uses centralized signedCompactBrl and prevents +- / -+ sign glitches.
  */
-export function DeltaChip({ value, format = signedBrl, inline = false }: DeltaChipProps) {
-  const isPositive = value > 0;
-  const isNeutral = value === 0 || Object.is(value, -0);
+export function DeltaChip({ value, format = signedCompactBrl, inline = false }: DeltaChipProps) {
+  const safeValue = !Number.isFinite(value) || Object.is(value, -0) ? 0 : value;
+  const isNeutral = safeValue === 0 || Math.abs(safeValue) < 0.005;
+  const isPositive = !isNeutral && safeValue > 0;
+
+  const formatted = format(isNeutral ? 0 : safeValue)
+    .replace(/\+-/g, '-')
+    .replace(/-\+/g, '-');
 
   const color = isNeutral
-    ? { text: '#8B949E', bg: 'transparent', border: 'transparent' }
+    ? { text: '#94A3B8', bg: 'transparent', border: 'transparent' }
     : isPositive
-    ? { text: '#F87171', bg: 'rgba(239,68,68,0.08)', border: 'rgba(239,68,68,0.25)' }
-    : { text: '#4ADE80', bg: 'rgba(34,197,94,0.08)', border: 'rgba(34,197,94,0.25)' };
+    ? {
+        text: '#F87171',
+        bg: 'rgba(248, 113, 113, 0.10)',
+        border: 'rgba(248, 113, 113, 0.28)',
+      }
+    : {
+        text: '#34D399',
+        bg: 'rgba(52, 211, 153, 0.10)',
+        border: 'rgba(52, 211, 153, 0.28)',
+      };
 
   const Icon = isNeutral ? Minus : isPositive ? TrendingUp : TrendingDown;
 
   if (inline) {
     return (
-      <span style={{ color: color.text }} className="font-mono text-xs inline-flex items-center gap-1 whitespace-nowrap">
+      <span
+        style={{ color: color.text }}
+        className="font-mono tabular-nums text-xs inline-flex items-center gap-1 whitespace-nowrap"
+      >
         <Icon className="w-3 h-3 flex-shrink-0" aria-hidden="true" />
-        {format(value)}
+        {formatted}
       </span>
     );
   }
@@ -46,10 +55,10 @@ export function DeltaChip({ value, format = signedBrl, inline = false }: DeltaCh
   return (
     <span
       style={{ color: color.text, background: color.bg, borderColor: color.border }}
-      className="font-mono text-[10px] inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] border leading-none whitespace-nowrap"
+      className="font-mono tabular-nums text-[10px] inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] border leading-none whitespace-nowrap"
     >
       <Icon className="w-3 h-3 flex-shrink-0" aria-hidden="true" />
-      {format(value)}
+      {formatted}
     </span>
   );
 }
