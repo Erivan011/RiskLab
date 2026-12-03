@@ -103,11 +103,16 @@ export const percentPrecise = (n: number): string => {
   return stripNegativeZero(pctPreciseFormatter.format(safe));
 };
 
-/** Signed percentage from percentage value (e.g. 7.7 -> "+7,7%") */
+/** Signed percentage from percentage value (e.g. 7.7 -> "+7,7%", -0.04 -> "0,0%") */
 export function percentSigned(n: number, decimals = 1): string {
-  const safe = !Number.isFinite(n) || Object.is(n, -0) || Math.abs(n) < 0.0001 ? 0 : n;
-  const sign = safe > 0 ? '+' : safe < 0 ? '-' : '';
-  return `${sign}${Math.abs(safe).toFixed(decimals).replace('.', ',')}%`;
+  if (!Number.isFinite(n)) return 'Não estimável';
+  const safe = Object.is(n, -0) ? 0 : n;
+  const roundedAbs = Math.abs(safe).toFixed(decimals);
+  if (Number(roundedAbs) === 0) {
+    return `${roundedAbs.replace('.', ',')}%`;
+  }
+  const sign = safe > 0 ? '+' : '-';
+  return `${sign}${roundedAbs.replace('.', ',')}%`;
 }
 
 // ─── Numeric ──────────────────────────────────────────────────────────────────

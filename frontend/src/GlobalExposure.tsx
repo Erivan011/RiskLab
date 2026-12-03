@@ -3,6 +3,7 @@ import {
   BarChart,
   Bar,
   CartesianGrid,
+  Legend,
   XAxis,
   YAxis,
   Tooltip,
@@ -12,7 +13,13 @@ import { selectRows, cutoff } from './data.mjs';
 import { supplierPerformance } from '../../web/purchase-engine.mjs';
 
 import { DeltaChip } from './components/DeltaChip';
-import { brl as money, percent } from './utils/format';
+import {
+  brl as money,
+  formatCompactBrl,
+  percent,
+  percentSigned,
+  signedBrlExact,
+} from './utils/format';
 
 export interface GlobalExposureProps {
   data: any;
@@ -21,6 +28,53 @@ export interface GlobalExposureProps {
   onCountry: (v: string) => void;
   onCurrency: (v: string) => void;
   onPair?: (country: string, currency: string) => void;
+}
+
+export type HeatmapDisplayMode = 'brl' | 'pct';
+
+export interface ExposureMatrix {
+  cells: Map<string, number>;
+  rowTotals: Map<string, number>;
+  colTotals: Map<string, number>;
+  grandTotal: number;
+  max: number;
+}
+
+export function computeExposureMatrix(rows: any[]): ExposureMatrix {
+  const cells = new Map<string, number>();
+  const rowTotals = new Map<string, number>();
+  const colTotals = new Map<string, number>();
+  let grandTotal = 0;
+  for (const r of rows) {
+    const k = `${r.country}|${r.currency}`;
+    const val = Number(r.actualBrl ?? 0);
+    cells.set(k, (cells.get(k) ?? 0) + val);
+    rowTotals.set(r.country, (rowTotals.get(r.country) ?? 0) + val);
+    colTotals.set(r.currency, (colTotals.get(r.currency) ?? 0) + val);
+    grandTotal += val;
+  }
+  return {
+    cells,
+    rowTotals,
+    colTotals,
+    grandTotal,
+    max: cells.size ? Math.max(1, ...cells.values()) : 0,
+  };
+}
+
+export function formatHeatmapValue(
+  value: number,
+  grandTotal: number,
+  mode: HeatmapDisplayMode
+): string {
+  if (mode === 'pct') {
+    if (!Number.isFinite(grandTotal) || grandTotal <= 0) return '0,0%';
+    return `${((value / grandTotal) * 100).toFixed(1).replace('.', ',')}%`;
+  }
+  return (value / 1000).toLocaleString('pt-BR', {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
 }
 
 export function GlobalExposure({
@@ -32,6 +86,7 @@ export function GlobalExposure({
   onPair,
 }: GlobalExposureProps) {
   const [dimension, setDimension] = useState<'country' | 'currency'>('country');
+  const [heatmapMode, setHeatmapMode] = useState<HeatmapDisplayMode>('brl');
   const rows = useMemo(() => selectRows(data, month, scope), [data, month, scope]);
   const asOf = cutoff(month, data.asOf);
   const total = rows.reduce((a: number, r: any) => a + r.actualBrl, 0);
@@ -71,26 +126,10 @@ export function GlobalExposure({
   const currencies = [...new Set(rows.map((r: any) => String(r.currency)))].sort();
   const countries = [...new Set(rows.map((r: any) => String(r.country)))].sort();
 
-  const { cells, rowTotals, colTotals, grandTotal, max } = useMemo(() => {
-    const map = new Map<string, number>();
-    const rTot = new Map<string, number>();
-    const cTot = new Map<string, number>();
-    let gTot = 0;
-    for (const r of rows as any[]) {
-      const k = r.country + '|' + r.currency;
-      map.set(k, (map.get(k) ?? 0) + r.actualBrl);
-      rTot.set(r.country, (rTot.get(r.country) ?? 0) + r.actualBrl);
-      cTot.set(r.currency, (cTot.get(r.currency) ?? 0) + r.actualBrl);
-      gTot += r.actualBrl;
-    }
-    return {
-      cells: map,
-      rowTotals: rTot,
-      colTotals: cTot,
-      grandTotal: gTot,
-      max: Math.max(1, ...map.values()),
-    };
-  }, [rows]);
+  const { cells, rowTotals, colTotals, grandTotal, max } = useMemo(
+    () => computeExposureMatrix(rows as any[]),
+    [rows]
+  );
 
   const toggleCountry = (name: string) => onCountry(scope.country === name ? 'ALL' : name);
   const toggleCurrency = (name: string) => onCurrency(scope.currency === name ? 'ALL' : name);
@@ -114,22 +153,43 @@ export function GlobalExposure({
     hhiValue === null
       ? null
       : hhiValue < 1500
-      ? { label: 'Baixa concentração', cls: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30' }
+      ? {
+          label: 'Baixa concentração',
+          cls: 'text-[var(--rl-risk-low)] bg-[var(--rl-risk-low-bg)] border-[var(--rl-risk-low-bd)]',
+        }
       : hhiValue <= 2500
-      ? { label: 'Moderada', cls: 'text-amber-300 bg-amber-500/10 border-amber-500/30' }
-      : { label: 'Alta concentração', cls: 'text-red-400 bg-red-500/10 border-red-500/30' };
+      ? {
+          label: 'Moderada',
+          cls: 'text-[var(--rl-risk-med)] bg-[var(--rl-risk-med-bg)] border-[var(--rl-risk-med-bd)]',
+        }
+      : {
+          label: 'Alta concentração',
+          cls: 'text-[var(--rl-risk-high)] bg-[var(--rl-risk-high-bg)] border-[var(--rl-risk-high-bd)]',
+        };
+
+  const legendStops = [0, 0.25, 0.5, 0.75, 1];
+  const peakLegendLabel =
+    max > 0
+      ? heatmapMode === 'pct' && grandTotal > 0
+        ? formatHeatmapValue(max, grandTotal, 'pct')
+        : money(max)
+      : heatmapMode === 'pct'
+      ? '0,0%'
+      : 'R$ 0';
 
   return (
     <section className="space-y-5 animate-panel">
-      <div className="glass-card hover-glow p-5">
+      <div className="glass-card hover-glow p-4 sm:p-5">
         <div className="flex flex-wrap justify-between gap-4">
-          <div>
-            <h2 className="text-base font-semibold">De onde compramos, em que moeda pagamos</h2>
-            <p className="text-xs text-[#8B949E] mt-2">
+          <div className="min-w-0">
+            <h2 className="text-base font-semibold text-[var(--rl-text-primary)]">
+              De onde compramos, em que moeda pagamos
+            </h2>
+            <p className="text-xs text-[var(--rl-text-subtle)] mt-1.5">
               País é a origem do fornecedor; moeda é a unidade contratada no pedido. Uma não determina a outra.
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-2 shrink-0" role="group" aria-label="Dimensão da exposição">
             {[
               ['country', 'Países'],
               ['currency', 'Moedas'],
@@ -139,10 +199,11 @@ export function GlobalExposure({
                 type="button"
                 aria-pressed={dimension === key}
                 onClick={() => setDimension(key as 'country' | 'currency')}
-                className={
-                  'text-xs rounded border px-3 py-2 cursor-pointer ' +
-                  (dimension === key ? 'border-[#5B759B] bg-[#262B36]' : 'border-[#343B4A]')
-                }
+                className={`text-xs font-mono rounded-[6px] border px-3 py-2 cursor-pointer tab-transition focus-ring ${
+                  dimension === key
+                    ? 'border-[var(--rl-accent-gold)] bg-[var(--rl-bg-elevated)] text-[var(--rl-accent-gold)] font-semibold'
+                    : 'border-[var(--rl-border-light)] bg-[var(--rl-bg-deep)] text-[var(--rl-text-subtle)] hover:text-[var(--rl-text-primary)]'
+                }`}
               >
                 {label}
               </button>
@@ -151,24 +212,24 @@ export function GlobalExposure({
         </div>
 
         <div className="grid sm:grid-cols-3 gap-4 my-5 text-xs">
-          <div>
-            <span className="text-[#8B949E]">Variedade no recorte</span>
-            <p className="font-mono text-xl mt-1">
+          <div className="rounded-[8px] bg-[var(--rl-bg-deepest)]/65 border border-[var(--rl-hairline)] p-3">
+            <span className="text-[var(--rl-text-subtle)]">Variedade no recorte</span>
+            <p className="font-mono tabular-nums text-lg sm:text-xl mt-1 text-[var(--rl-text-primary)]">
               {countries.length} países / {currencies.length} moedas
             </p>
           </div>
-          <div>
-            <span className="text-[#8B949E]">Maior participação no faturamento</span>
-            <p className="font-mono text-xl mt-1">
+          <div className="rounded-[8px] bg-[var(--rl-bg-deepest)]/65 border border-[var(--rl-hairline)] p-3">
+            <span className="text-[var(--rl-text-subtle)]">Maior participação no faturamento</span>
+            <p className="font-mono tabular-nums text-lg sm:text-xl mt-1 text-[var(--rl-text-primary)] truncate">
               {groups[0] ? `${groups[0].name} · ${percent(groups[0].share)}` : 'Sem dados'}
             </p>
           </div>
-          <div>
-            <span className="text-[#8B949E]">
+          <div className="rounded-[8px] bg-[var(--rl-bg-deepest)]/65 border border-[var(--rl-hairline)] p-3">
+            <span className="text-[var(--rl-text-subtle)]">
               Concentração HHI · {dimension === 'country' ? 'países' : 'moedas'}
             </span>
             <div className="flex flex-wrap items-center gap-2 mt-1">
-              <p className="font-mono text-xl">
+              <p className="font-mono tabular-nums text-lg sm:text-xl text-[var(--rl-text-primary)]">
                 {hhiValue !== null ? hhiValue.toLocaleString('pt-BR') : '—'}
               </p>
               {hhiBadge && (
@@ -181,26 +242,78 @@ export function GlobalExposure({
         </div>
 
         {groups.length ? (
-          <div className="h-72">
+          <div className="h-72 sm:h-80 rl-chart-host">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart layout="vertical" data={groups.slice(0, 10)} margin={{ left: 20, right: 30 }}>
-                <CartesianGrid stroke="#262B36" horizontal={false} />
+              <BarChart
+                layout="vertical"
+                data={groups.slice(0, 10)}
+                margin={{ top: 8, right: 14, left: 0, bottom: 4 }}
+                barGap={2}
+                barCategoryGap="22%"
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="#232A3B" horizontal={false} />
                 <XAxis
                   type="number"
-                  stroke="#8B949E"
+                  stroke="#94A3B8"
                   fontSize={10}
-                  tickFormatter={(n) => (n / 1000).toFixed(0) + ' mil'}
+                  tickLine={false}
+                  tickFormatter={formatCompactBrl}
                 />
-                <YAxis type="category" dataKey="name" width={110} stroke="#8B949E" fontSize={11} />
+                <YAxis
+                  type="category"
+                  dataKey="name"
+                  width={96}
+                  stroke="#94A3B8"
+                  fontSize={11}
+                  tickLine={false}
+                />
+                <Legend wrapperStyle={{ fontSize: '11px', color: '#94A3B8' }} />
                 <Tooltip
-                  contentStyle={{ background: '#12151B', borderColor: '#343B4A' }}
-                  itemStyle={{ color: '#E5E5DC' }}
-                  labelStyle={{ color: '#C4A982' }}
-                  formatter={(v: unknown) => [money(Number(v)), 'Faturamento simulado']}
+                  cursor={{ fill: 'rgba(148, 163, 184, 0.06)' }}
+                  content={({ active, payload }) => {
+                    if (!active || !payload?.length) return null;
+                    const row = payload[0]?.payload;
+                    if (!row) return null;
+                    const deltaPct = row.budget > 0 ? (row.delta / row.budget) * 100 : 0;
+                    return (
+                      <div className="rounded-lg bg-[#10141D] border border-[#334155] px-3 py-2 shadow-xl font-mono text-xs tabular-nums space-y-1">
+                        <div className="flex items-center justify-between gap-4">
+                          <span className="text-[#D4B483] font-semibold">{row.name}</span>
+                          <span className="text-[#94A3B8] text-[10px]">{row.orders} pedidos</span>
+                        </div>
+                        <div className="flex justify-between gap-4 text-[#94A3B8]">
+                          <span>Orçado:</span>
+                          <span className="text-[#E2E8F0]">{money(row.budget)}</span>
+                        </div>
+                        <div className="flex justify-between gap-4 text-[#94A3B8]">
+                          <span>Realizado:</span>
+                          <span className="text-[#5B8DEF] font-semibold">{money(row.actual)}</span>
+                        </div>
+                        <div className="flex justify-between gap-4 text-[#94A3B8]">
+                          <span>Desvio:</span>
+                          <span className={row.delta > 0 ? 'text-[#D4B483]' : 'text-[#34D399]'}>
+                            {signedBrlExact(row.delta)} ({percentSigned(deltaPct, 1)})
+                          </span>
+                        </div>
+                        <div className="flex justify-between gap-4 text-[#94A3B8] text-[11px] pt-0.5 border-t border-[#232A3B]">
+                          <span>Participação:</span>
+                          <span className="text-[#F8FAFC]">{percent(row.share)}</span>
+                        </div>
+                      </div>
+                    );
+                  }}
+                />
+                <Bar
+                  dataKey="budget"
+                  name="Orçamento (R$)"
+                  fill="#334155"
+                  radius={[0, 3, 3, 0]}
+                  animationDuration={600}
                 />
                 <Bar
                   dataKey="actual"
-                  fill="#5B759B"
+                  name="Realizado (R$)"
+                  fill="#5B8DEF"
                   radius={[0, 3, 3, 0]}
                   animationDuration={650}
                 />
@@ -208,23 +321,23 @@ export function GlobalExposure({
             </ResponsiveContainer>
           </div>
         ) : (
-          <p className="py-8 text-[#8B949E] text-sm">
+          <p className="py-8 text-[var(--rl-text-subtle)] text-sm">
             Nenhum pedido corresponde a esta combinação de filtros. Limpe os filtros para ampliar o recorte.
           </p>
         )}
 
-        <p className="text-[11px] text-[#8B949E] mt-4">
-          Gráfico: dez maiores participações, em BRL. HHI = soma dos quadrados das participações × 10.000; descreve concentração de faturamento, não uma classificação regulatória de risco.
+        <p className="text-[11px] text-[var(--rl-text-subtle)] mt-4">
+          Gráfico: orçamento vs. realizado das dez maiores participações, em BRL. HHI = soma dos quadrados das participações × 10.000; descreve concentração de faturamento, não uma classificação regulatória de risco.
         </p>
       </div>
 
-      <div className="glass-card hover-glow p-5">
-        <h3 className="text-sm font-semibold mb-4">
+      <div className="rl-panel p-4 sm:p-5">
+        <h3 className="text-sm font-semibold text-[var(--rl-text-primary)] mb-4">
           Comparação reconciliada · {dimension === 'country' ? 'países' : 'moedas'}
         </h3>
         <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left whitespace-nowrap">
-            <thead className="text-[#8B949E]">
+          <table className="w-full text-xs text-left whitespace-nowrap tabular-nums">
+            <thead className="text-[var(--rl-text-subtle)]">
               <tr>
                 {[
                   dimension === 'country' ? 'Origem / filtrar' : 'Moeda / filtrar',
@@ -235,7 +348,7 @@ export function GlobalExposure({
                   'Em aberto BRL',
                   'Pontualidade',
                 ].map((t) => (
-                  <th key={t} className="p-3 border-b border-[#262B36]">
+                  <th key={t} className="p-3 border-b border-[var(--rl-border)]">
                     {t}
                   </th>
                 ))}
@@ -247,15 +360,17 @@ export function GlobalExposure({
                 return (
                   <tr
                     key={g.name}
-                    className={`border-b border-[#262B36] ${
-                      isActive ? 'bg-[#1E232D]' : 'hover:bg-[#1E232D]/50'
+                    className={`border-b border-[var(--rl-border)] transition ${
+                      isActive
+                        ? 'bg-[var(--rl-bg-elevated)]'
+                        : 'hover:bg-[var(--rl-bg-elevated)]/60'
                     }`}
                   >
                     <td className="p-3">
                       <button
                         type="button"
                         aria-pressed={isActive}
-                        className="text-[#C4A982] underline cursor-pointer"
+                        className="text-[var(--rl-accent-gold)] underline cursor-pointer focus-ring rounded px-0.5"
                         onClick={() =>
                           dimension === 'country' ? toggleCountry(g.name) : toggleCurrency(g.name)
                         }
@@ -264,14 +379,14 @@ export function GlobalExposure({
                         {isActive ? ' (ativo)' : ''}
                       </button>
                     </td>
-                    <td className="p-3 font-mono">{g.orders}</td>
-                    <td className="p-3 font-mono">{money(g.actual)}</td>
-                    <td className="p-3 font-mono">{percent(g.share)}</td>
+                    <td className="p-3 font-mono text-[var(--rl-text-body)]">{g.orders}</td>
+                    <td className="p-3 font-mono text-[var(--rl-text-primary)]">{money(g.actual)}</td>
+                    <td className="p-3 font-mono text-[var(--rl-text-body)]">{percent(g.share)}</td>
                     <td className="p-3 font-mono">
                       <DeltaChip value={g.delta} format={money} />
                     </td>
-                    <td className="p-3 font-mono">{money(g.open)}</td>
-                    <td className="p-3 font-mono">
+                    <td className="p-3 font-mono text-[var(--rl-text-body)]">{money(g.open)}</td>
+                    <td className="p-3 font-mono text-[var(--rl-text-body)]">
                       {g.onTime === null ? 'Sem desfecho' : percent(g.onTime)}
                     </td>
                   </tr>
@@ -280,40 +395,107 @@ export function GlobalExposure({
             </tbody>
           </table>
         </div>
-        <p className="text-[11px] text-[#8B949E] mt-4">
+        <p className="text-[11px] text-[var(--rl-text-subtle)] mt-4">
           Desvio = faturamento − orçamento de cada grupo, aditivo ao desvio total. Em aberto inclui vencidos e a vencer, sem pagamento observado no corte. Pontualidade considera apenas entregas observadas.
         </p>
       </div>
 
-      <div className="bg-[#161A22] border border-[#262B36] rounded-lg p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <div>
-            <h3 className="text-sm font-semibold">Matriz de faturamento · país × moeda</h3>
-            <p className="text-xs text-[#8B949E] mt-1">
-              Intensidade relativa ao maior valor de uma célula. Valores em milhares de BRL; “—” significa ausência de operações. Clique em uma célula, país ou moeda para filtrar.
+      <div className="rl-panel p-4 sm:p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
+          <div className="min-w-0">
+            <h3 className="text-sm font-semibold text-[var(--rl-text-primary)]">
+              Matriz de faturamento · país × moeda
+            </h3>
+            <p className="text-xs text-[var(--rl-text-subtle)] mt-1">
+              Intensidade relativa ao maior valor de uma célula.{' '}
+              {heatmapMode === 'pct'
+                ? 'Participação percentual exata sobre o total do recorte.'
+                : 'Valores em milhares de BRL;'}{' '}
+              “—” significa ausência de operações. Clique em uma célula, país ou moeda para filtrar.
             </p>
           </div>
-          {hasGeoOrFxFilter && (
-            <button
-              type="button"
-              onClick={() => {
-                if (onPair) {
-                  onPair('ALL', 'ALL');
-                } else {
-                  onCountry('ALL');
-                  onCurrency('ALL');
-                }
-              }}
-              className="px-2.5 py-1.5 rounded text-xs font-mono bg-[#1E232D] border border-[#C4A982]/40 text-[#C4A982] cursor-pointer"
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <div
+              role="group"
+              aria-label="Unidade da matriz"
+              className="inline-flex rounded-[6px] border border-[var(--rl-border-light)] bg-[var(--rl-bg-deepest)] p-0.5"
             >
-              Limpar filtro ({scope.country || 'Todos'} × {scope.currency || 'Todas'}) ✕
-            </button>
-          )}
+              <button
+                type="button"
+                aria-pressed={heatmapMode === 'brl'}
+                onClick={() => setHeatmapMode('brl')}
+                className={`px-2.5 py-1 rounded-[4px] text-[11px] font-mono cursor-pointer tab-transition focus-ring ${
+                  heatmapMode === 'brl'
+                    ? 'bg-[var(--rl-bg-elevated)] text-[var(--rl-accent-gold)] font-semibold'
+                    : 'text-[var(--rl-text-subtle)] hover:text-[var(--rl-text-primary)]'
+                }`}
+              >
+                R$ (mil)
+              </button>
+              <button
+                type="button"
+                aria-pressed={heatmapMode === 'pct'}
+                onClick={() => setHeatmapMode('pct')}
+                className={`px-2.5 py-1 rounded-[4px] text-[11px] font-mono cursor-pointer tab-transition focus-ring ${
+                  heatmapMode === 'pct'
+                    ? 'bg-[var(--rl-bg-elevated)] text-[var(--rl-accent-gold)] font-semibold'
+                    : 'text-[var(--rl-text-subtle)] hover:text-[var(--rl-text-primary)]'
+                }`}
+              >
+                Part. (%)
+              </button>
+            </div>
+
+            {hasGeoOrFxFilter && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (onPair) {
+                    onPair('ALL', 'ALL');
+                  } else {
+                    onCountry('ALL');
+                    onCurrency('ALL');
+                  }
+                }}
+                className="px-2.5 py-1.5 rounded-[6px] text-xs font-mono bg-[var(--rl-bg-elevated)] border border-[var(--rl-accent-gold)]/40 text-[var(--rl-accent-gold)] cursor-pointer focus-ring tab-transition"
+              >
+                Limpar filtro ({scope.country || 'Todos'} × {scope.currency || 'Todas'}) ✕
+              </button>
+            )}
+          </div>
         </div>
+
+        {/* Calibrated Color Intensity Legend */}
+        <div
+          className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-[6px] bg-[var(--rl-bg-deepest)] border border-[var(--rl-hairline)] text-[10px] font-mono tabular-nums text-[var(--rl-text-subtle)]"
+          aria-label="Legenda de intensidade da matriz"
+        >
+          <span>Escala calibrada (intensidade por célula):</span>
+          <div className="flex items-center gap-2">
+            <span>{heatmapMode === 'pct' ? '0,0%' : 'R$ 0'}</span>
+            <div className="flex items-center gap-1" aria-hidden="true">
+              {legendStops.map((ratio) => (
+                <span
+                  key={ratio}
+                  className="w-5 h-2.5 rounded-[2px] border border-[var(--rl-border)]"
+                  style={{
+                    backgroundColor:
+                      ratio === 0
+                        ? 'var(--rl-bg-deepest)'
+                        : `rgba(91, 141, 239, ${0.1 + 0.62 * ratio})`,
+                  }}
+                />
+              ))}
+            </div>
+            <span className="text-[var(--rl-text-primary)]">Pico: {peakLegendLabel}</span>
+          </div>
+        </div>
+
         <div className="overflow-x-auto mt-3">
-          <table className="w-full text-[11px] text-left">
+          <table className="w-full text-[11px] text-left tabular-nums">
             <thead>
-              <tr>
+              <tr className="text-[var(--rl-text-subtle)]">
                 <th className="p-2">Origem</th>
                 {currencies.map((c) => {
                   const activeCur = scope.currency === c;
@@ -323,8 +505,10 @@ export function GlobalExposure({
                         type="button"
                         aria-pressed={activeCur}
                         onClick={() => toggleCurrency(c)}
-                        className={`underline-offset-2 cursor-pointer ${
-                          activeCur ? 'text-[#C4A982] underline font-bold' : 'hover:text-[#C4A982]'
+                        className={`underline-offset-2 cursor-pointer focus-ring rounded px-0.5 ${
+                          activeCur
+                            ? 'text-[var(--rl-accent-gold)] underline font-bold'
+                            : 'hover:text-[var(--rl-accent-gold)]'
                         }`}
                       >
                         {c}
@@ -332,7 +516,7 @@ export function GlobalExposure({
                     </th>
                   );
                 })}
-                <th className="p-2 text-right font-mono text-[#C4A982]">Total</th>
+                <th className="p-2 text-right font-mono text-[var(--rl-accent-gold)]">Total</th>
               </tr>
             </thead>
             <tbody>
@@ -341,15 +525,15 @@ export function GlobalExposure({
                 const rTotal = rowTotals.get(country) ?? 0;
                 return (
                   <tr key={country}>
-                    <th className="p-2 font-normal whitespace-nowrap">
+                    <th className="p-2 font-normal whitespace-nowrap text-[var(--rl-text-body)]">
                       <button
                         type="button"
                         aria-pressed={activeCountry}
                         onClick={() => toggleCountry(country)}
-                        className={`text-left underline-offset-2 cursor-pointer ${
+                        className={`text-left underline-offset-2 cursor-pointer focus-ring rounded px-0.5 ${
                           activeCountry
-                            ? 'text-[#C4A982] underline font-semibold'
-                            : 'hover:text-[#C4A982]'
+                            ? 'text-[var(--rl-accent-gold)] underline font-semibold'
+                            : 'hover:text-[var(--rl-accent-gold)]'
                         }`}
                       >
                         {country}
@@ -358,16 +542,20 @@ export function GlobalExposure({
                     {currencies.map((c) => {
                       const value = cells.get(country + '|' + c);
                       const cellActive = scope.country === country && scope.currency === c;
+                      const shareTitle =
+                        value && grandTotal > 0 ? `${money(value)} · ${percent(value / grandTotal)}` : 'Sem operações';
                       return (
                         <td
                           key={c}
-                          title={value ? money(value) : 'Sem operações'}
+                          title={shareTitle}
                           className={`p-0 font-mono text-right border ${
-                            cellActive ? 'border-[#C4A982]' : 'border-[#262B36]'
+                            cellActive
+                              ? 'border-[var(--rl-accent-gold)]'
+                              : 'border-[var(--rl-border)]'
                           }`}
                           style={{
-                            backgroundColor: value
-                              ? `rgba(91,117,155,${0.12 + (0.6 * value) / max})`
+                            backgroundColor: value && max > 0
+                              ? `rgba(91, 141, 239, ${0.1 + (0.62 * value) / max})`
                               : undefined,
                           }}
                         >
@@ -377,46 +565,48 @@ export function GlobalExposure({
                               aria-pressed={cellActive}
                               aria-label={`Filtrar ${country} em ${c}: ${money(value)}`}
                               onClick={() => toggleCell(country, c)}
-                              className="w-full h-full text-right font-mono p-2 cursor-pointer focus:outline-2 focus:outline-[#C4A982]"
+                              className="w-full h-full text-right font-mono text-[var(--rl-text-primary)] p-2 cursor-pointer focus-ring"
                             >
-                              {(value / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}
+                              {formatHeatmapValue(value, grandTotal, heatmapMode)}
                             </button>
                           ) : (
-                            <span className="block p-2 text-right text-[#8B949E]/50">—</span>
+                            <span className="block p-2 text-right text-[var(--rl-text-muted)]/60">
+                              —
+                            </span>
                           )}
                         </td>
                       );
                     })}
                     <td
-                      className="p-2 font-mono text-right border border-[#262B36] text-[#C4A982] font-semibold"
-                      title={money(rTotal)}
+                      className="p-2 font-mono text-right border border-[var(--rl-border)] text-[var(--rl-accent-gold)] font-semibold"
+                      title={grandTotal > 0 ? `${money(rTotal)} · ${percent(rTotal / grandTotal)}` : money(rTotal)}
                     >
-                      {(rTotal / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}
+                      {formatHeatmapValue(rTotal, grandTotal, heatmapMode)}
                     </td>
                   </tr>
                 );
               })}
             </tbody>
             <tfoot>
-              <tr className="border-t-2 border-[#343B4A] bg-[#12151B]">
-                <th className="p-2 font-mono text-[#C4A982]">Total</th>
+              <tr className="border-t-2 border-[var(--rl-border-light)] bg-[var(--rl-bg-deep)]">
+                <th className="p-2 font-mono text-[var(--rl-accent-gold)]">Total</th>
                 {currencies.map((c) => {
                   const cTotal = colTotals.get(c) ?? 0;
                   return (
                     <td
                       key={c}
-                      className="p-2 font-mono text-right border border-[#262B36] text-[#C4A982] font-semibold"
-                      title={money(cTotal)}
+                      className="p-2 font-mono text-right border border-[var(--rl-border)] text-[var(--rl-accent-gold)] font-semibold"
+                      title={grandTotal > 0 ? `${money(cTotal)} · ${percent(cTotal / grandTotal)}` : money(cTotal)}
                     >
-                      {(cTotal / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}
+                      {formatHeatmapValue(cTotal, grandTotal, heatmapMode)}
                     </td>
                   );
                 })}
                 <td
-                  className="p-2 font-mono text-right border border-[#262B36] text-[#FFFFFF] font-bold"
-                  title={money(grandTotal)}
+                  className="p-2 font-mono text-right border border-[var(--rl-border)] text-[var(--rl-text-primary)] font-bold"
+                  title={grandTotal > 0 ? `${money(grandTotal)} · 100%` : money(grandTotal)}
                 >
-                  {(grandTotal / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}
+                  {formatHeatmapValue(grandTotal, grandTotal, heatmapMode)}
                 </td>
               </tr>
             </tfoot>

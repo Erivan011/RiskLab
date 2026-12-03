@@ -506,3 +506,187 @@ test('M2 Iteration 2: TerminalShell <main> keys on activeTab (not pulseTrigger) 
   assert.equal(disabledBtns.length, 3, 'Expected 50%, 80%, and 100% presets disabled when openNdfFcy === 0');
   assert.doesNotMatch(zeroExpHtml, /<button[^>]*disabled=""[^>]*>0%<\/button>/);
 });
+
+const supOrdersMod = await vite.ssrLoadModule('/src/views/SuppliersOrdersView.tsx');
+const { SuppliersOrdersView } = supOrdersMod;
+const { computeExposureMatrix, formatHeatmapValue } = globalMod;
+const { selectRows } = await vite.ssrLoadModule('/src/data.mjs');
+
+test('M3 format.ts: percentSigned avoids -0,0% / +0,0% on near-zero values and handles non-finite inputs', () => {
+  assert.equal(percentSigned(-0.0336, 1), '0,0%');
+  assert.equal(percentSigned(0.0336, 1), '0,0%');
+  assert.equal(percentSigned(-0.0001, 1), '0,0%');
+  assert.equal(percentSigned(-0.004, 2), '0,00%');
+  assert.equal(percentSigned(-0.06, 1), '-0,1%');
+  assert.equal(percentSigned(0.06, 1), '+0,1%');
+  assert.equal(percentSigned(NaN), 'Não estimável');
+  assert.equal(percentSigned(Infinity), 'Não estimável');
+  assert.equal(percentSigned(-Infinity), 'Não estimável');
+});
+
+test('M3 SuppliersOrdersView: institutional risk summary strip, Wilson numeric bounds, risk tiers, and clear-filter button', () => {
+  const htmlM10 = renderToStaticMarkup(
+    React.createElement(App, { initialTab: 'suppliers_orders', initialTimelineIdx: 10 })
+  );
+  for (const heading of [
+    'Concentração de Fornecedores',
+    'Maior Risco Exposto',
+    'SLA &amp; Confiabilidade (Wilson 95%)',
+    'Exposição Cambial (Deriva FX)',
+    'Risco / Tier',
+    'Moeda / PTAX',
+    'Faturado / FX',
+  ]) {
+    assert.ok(htmlM10.includes(heading), `Expected heading/label ${heading} in M3 SuppliersOrdersView`);
+  }
+  assert.ok(htmlM10.includes('id="mobileOrderSort"'));
+  assert.match(htmlM10, /\[\d+% – \d+%\]/, 'Expected numeric Wilson 95% bounds');
+  assert.ok(htmlM10.includes('Crítico') || htmlM10.includes('Confiável'));
+  assert.ok(!htmlM10.includes('+-') && !htmlM10.includes('-+'));
+  assert.doesNotMatch(htmlM10, /-R\$\s*0(?:,00)?(?![,\d])/);
+
+  const htmlM1 = renderToStaticMarkup(
+    React.createElement(App, { initialTab: 'suppliers_orders', initialTimelineIdx: 1 })
+  );
+  assert.ok(htmlM1.includes('n &lt; 30'), 'Expected small-sample n < 30 tag in Month 1');
+  assert.ok(!htmlM1.includes('NaN'));
+
+  const filteredHtml = renderToStaticMarkup(
+    React.createElement(SuppliersOrdersView, {
+      suppliers: [],
+      crossFilteredSupplier: 'Han River',
+      onToggleSupplier: () => {},
+      orderSearch: '',
+      onOrderSearchChange: () => {},
+      orderStatusFilter: 'ALL',
+      onOrderStatusChange: () => {},
+      orderStatusCounts: {
+        ALL: 0,
+        OVERDUE_PENDING: 0,
+        DELIVERED_LATE: 0,
+        DELIVERED_ON_TIME: 0,
+        PENDING: 0,
+      },
+      orderSort: { key: 'billedBrl', dir: 'desc' },
+      onToggleSort: () => {},
+      visibleOrders: [],
+      orderLimit: 30,
+      onLoadMore: () => {},
+      drawerOrderPoId: null,
+      onOpenDrawer: () => {},
+      cutoffDate: '2026-10-28',
+    })
+  );
+  assert.ok(filteredHtml.includes('Limpar filtro: Han River'));
+});
+
+test('M3 OrderDrawer: 5-stage lifecycle stepper, mini Shapley attribution bar, and ARIA focus/title wiring', () => {
+  const negOrder = orders(dataset, 10).find((o) => o.shapleyFxBrl < 0);
+  assert.ok(negOrder);
+  const drawerHtml = renderToStaticMarkup(
+    React.createElement(App, {
+      initialTab: 'suppliers_orders',
+      initialOrderPoId: negOrder.poId,
+    })
+  );
+  assert.ok(drawerHtml.includes('aria-labelledby="order-drawer-title"'));
+  assert.ok(drawerHtml.includes('id="order-drawer-title"'));
+  assert.ok(drawerHtml.includes('Ciclo de Vida do Pedido (5 Etapas)'));
+  assert.ok(drawerHtml.includes('Peso relativo |Shapley|'));
+  assert.ok(drawerHtml.includes('Distribuição proporcional dos fatores Shapley'));
+  assert.ok(drawerHtml.includes('sm:max-w-lg'));
+  assert.ok(drawerHtml.includes('overflow-x-hidden'));
+  assert.ok(!drawerHtml.includes('+-') && !drawerHtml.includes('-+'));
+});
+
+test('M3 GlobalExposure: calibrated legend, %/R$ toggle, accounting identities, and zero legacy hexes', () => {
+  const globalSrc = readFileSync(
+    new URL('../frontend/src/GlobalExposure.tsx', import.meta.url),
+    'utf8'
+  );
+  for (const legacyHex of [
+    '#12151B',
+    '#161A22',
+    '#1E232D',
+    '#262B36',
+    '#343B4A',
+    '#8B949E',
+    '#C4A982',
+    '#5B759B',
+    '#E5E5DC',
+    '#FFFFFF',
+  ]) {
+    assert.ok(!globalSrc.includes(legacyHex), `Legacy hex ${legacyHex} still present in GlobalExposure.tsx`);
+  }
+
+  const globalHtml = renderToStaticMarkup(
+    React.createElement(GlobalExposure, {
+      data: dataset,
+      month: 10,
+      scope: { currency: '', category: '', supplier: '', country: '' },
+      onCountry: () => {},
+      onCurrency: () => {},
+      onPair: () => {},
+    })
+  );
+  assert.ok(globalHtml.includes('aria-label="Unidade da matriz"'));
+  assert.ok(globalHtml.includes('R$ (mil)'));
+  assert.ok(globalHtml.includes('Part. (%)'));
+  assert.ok(globalHtml.includes('Escala calibrada'));
+  assert.ok(globalHtml.includes('Pico:'));
+
+  // Accounting math checks across full, filtered, and empty scopes
+  const fullRows = selectRows(dataset, 10, {});
+  const fullMatrix = computeExposureMatrix(fullRows);
+  const sumRowTotals = [...fullMatrix.rowTotals.values()].reduce((a, b) => a + b, 0);
+  const sumColTotals = [...fullMatrix.colTotals.values()].reduce((a, b) => a + b, 0);
+  assert.ok(Math.abs(sumRowTotals - fullMatrix.grandTotal) < 0.01);
+  assert.ok(Math.abs(sumColTotals - fullMatrix.grandTotal) < 0.01);
+  assert.equal(formatHeatmapValue(fullMatrix.grandTotal, fullMatrix.grandTotal, 'pct'), '100,0%');
+
+  const chinaRows = selectRows(dataset, 10, { country: 'China' });
+  const chinaMatrix = computeExposureMatrix(chinaRows);
+  assert.equal(formatHeatmapValue(chinaMatrix.grandTotal, chinaMatrix.grandTotal, 'pct'), '100,0%');
+
+  const emptyRows = selectRows(dataset, 10, { country: 'Brasil', supplier: 'Han River' });
+  const emptyMatrix = computeExposureMatrix(emptyRows);
+  assert.equal(emptyMatrix.grandTotal, 0);
+  assert.equal(formatHeatmapValue(0, emptyMatrix.grandTotal, 'pct'), '0,0%');
+});
+
+test('M3 Pipeline: interactive 3-stage lineage cards, inspector panel, real gate statuses, and zero legacy hexes', () => {
+  const pipeSrc = readFileSync(
+    new URL('../frontend/src/Pipeline.tsx', import.meta.url),
+    'utf8'
+  );
+  for (const legacyHex of [
+    '#12151B',
+    '#161A22',
+    '#1E232D',
+    '#262B36',
+    '#343B4A',
+    '#8B949E',
+    '#C4A982',
+    '#5B759B',
+    '#E5E5DC',
+    '#FFFFFF',
+  ]) {
+    assert.ok(!pipeSrc.includes(legacyHex), `Legacy hex ${legacyHex} still present in Pipeline.tsx`);
+  }
+
+  const pipeCleanHtml = renderToStaticMarkup(
+    React.createElement(Pipeline, { data: dataset, residual: 0 })
+  );
+  assert.ok(pipeCleanHtml.includes('aria-label="Etapas da linhagem de dados"'));
+  assert.ok(pipeCleanHtml.includes('Seed 202610'));
+  assert.ok(pipeCleanHtml.includes('Gates OK (0 erros)'));
+  assert.ok(pipeCleanHtml.includes('Reconciliado'));
+  assert.ok(pipeCleanHtml.includes('Inspetor da Etapa 01'));
+  assert.ok(pipeCleanHtml.includes('Regras de Geração Determinística'));
+  assert.ok(pipeCleanHtml.includes('Premissas de Câmbio Orçado'));
+
+  const pipeDriftHtml = renderToStaticMarkup(
+    React.createElement(Pipeline, { data: dataset, residual: 12.34 })
+  );
+  assert.ok(pipeDriftHtml.includes('Com resíduo'));
+});

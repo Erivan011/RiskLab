@@ -658,6 +658,7 @@ export default function App({
               onLoadMore={loadMore}
               drawerOrderPoId={drawerOrder?.poId ?? null}
               onOpenDrawer={openDrawer}
+              cutoffDate={cutoff(timelineIdx, dataset.asOf)}
             />
           )}
 
@@ -685,7 +686,11 @@ export default function App({
         </p>
       </TerminalShell>
 
-      <OrderDrawer order={drawerOrder} onClose={closeDrawer} />
+      <OrderDrawer
+        order={drawerOrder}
+        onClose={closeDrawer}
+        cutoffDate={cutoff(timelineIdx, dataset.asOf)}
+      />
 
       <CommandPalette
         isOpen={isCommandOpen}
