@@ -21,10 +21,10 @@ import {
   ErrorBoundary,
   KpiCard,
   OrderDrawer,
-  TerminalShell,
   ToastProvider,
   toast,
 } from './components';
+import { AppShell } from './components/layout/AppShell';
 import {
   useCommandPalette,
   useFilters,
@@ -413,7 +413,7 @@ export default function App({
     <>
       <ToastProvider />
 
-      <TerminalShell
+      <AppShell
         activeTab={activeTab}
         onSelectTab={setActiveTab}
         timelineIdx={timelineIdx}
@@ -684,7 +684,7 @@ export default function App({
             ? 'Nenhum pedido corresponde aos filtros. Ausência de dados não significa ausência de risco.'
             : ''}
         </p>
-      </TerminalShell>
+      </AppShell>
 
       <OrderDrawer
         order={drawerOrder}

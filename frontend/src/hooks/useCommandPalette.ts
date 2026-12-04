@@ -89,5 +89,5 @@ export function useCommandPalette(options: UseCommandPaletteOptions = {}) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen, open, close, onEscapeFallback]);
 
-  return { isOpen, query, selectedIdx, setQuery, setSelectedIdx, open, close };
+  return { isOpen, query, selectedIdx, setQuery, setSelectedIdx, open, close, toggle: () => { if (isOpen) close(); else open(); } };
 }

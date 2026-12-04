@@ -284,54 +284,195 @@ class PurchasePipeline:
 
 ## 4. Frontend: Terminal RixLab (React + TypeScript)
 
-### 4.1 Design System Próprio
+### 4.1 Design System Próprio (RixLab Tokens)
 ```css
-/* frontend/src/styles/tokens.css */
+/* frontend/src/styles/tokens.css — Complete token set */
 :root {
-  /* Semantic Colors */
-  --rl-bg-deep: #0a0f1a;
-  --rl-bg-base: #0f172a;
-  --rl-bg-elevated: #151e35;
-  --rl-border: #1e2d4d;
-  --rl-border-strong: #2a3f5f;
-  
-  --rl-text-primary: #f1f5f9;
-  --rl-text-secondary: #cbd5e1;
-  --rl-text-muted: #64748b;
-  --rl-text-subtle: #475569;
-  
-  --rl-accent-blue: #3b82f6;
-  --rl-accent-blue-glow: #60a5fa;
-  --rl-accent-gold: #fbbf24;
-  --rl-accent-gold-glow: #fcd34d;
-  --rl-accent-emerald: #10b981;
-  --rl-accent-danger: #ef4444;
-  --rl-accent-amber: #f59e0b;
-  
-  /* Focus & Interaction */
-  --rl-focus-ring: 0 0 0 2px var(--rl-accent-blue);
-  --rl-transition: 120ms cubic-bezier(0.4, 0, 0.2, 1);
-  
-  /* Typography */
-  --rl-font-mono: "JetBrains Mono", "Fira Code", monospace;
-  --rl-font-ui: "Inter", system-ui, sans-serif;
+  /* --------------------------------------------------------------------------
+     Color System — Semantic tokens only, no raw hex in components
+     ------------------------------------------------------------------------- */
+
+  /* Backgrounds (luminance stacking: void → base → panel → elevated → hover → active) */
+  --rl-bg-void:        #030406;   /* Deepest canvas — marketing, hero */
+  --rl-bg-base:        #0a0f1a;   /* Page background — default */
+  --rl-bg-panel:       #0f172a;   /* Sidebar, panels, cards */
+  --rl-bg-elevated:    #151e35;   /* Elevated surfaces, dropdowns, modals */
+  --rl-bg-hover:       #1e2d4d;   /* Hover state for interactive surfaces */
+  --rl-bg-active:      #2a3f5f;   /* Active/pressed state */
+
+  /* Borders — semi-transparent white on dark (Linear approach) */
+  --rl-border-subtle:  rgba(255,255,255,0.04);
+  --rl-border-default: rgba(255,255,255,0.08);
+  --rl-border-strong:  rgba(255,255,255,0.14);
+  --rl-border-focus:   var(--rl-accent-blue);
+  --rl-border-error:   var(--rl-accent-danger);
+
+  /* Text — never pure white, prevents eye strain (Linear lesson) */
+  --rl-text-primary:   #f1f5f9;   /* Headlines, critical numbers */
+  --rl-text-secondary: #cbd5e1;   /* Body text, descriptions */
+  --rl-text-muted:     #64748b;   /* Metadata, timestamps, secondary */
+  --rl-text-subtle:    #475569;   /* Placeholders, disabled, de-emphasized */
+  --rl-text-inverse:   #030406;   /* Text on accent backgrounds */
+
+  /* Brand Accent — single chromatic color (Linear discipline) */
+  --rl-accent-blue:    #3b82f6;   /* Primary CTA, links, active states */
+  --rl-accent-blue-glow: #60a5fa; /* Hover, focus rings */
+  --rl-accent-blue-dim:  rgba(59,130,246,0.12); /* Subtle backgrounds */
+
+  /* Semantic Status Colors (fintech trust signals) */
+  --rl-accent-emerald: #10b981;   /* Success, long, positive P&L */
+  --rl-accent-emerald-dim: rgba(16,185,129,0.12);
+  --rl-accent-amber:   #f59e0b;   /* Warning, attention, near-breach */
+  --rl-accent-amber-dim: rgba(245,158,11,0.12);
+  --rl-accent-danger:  #ef4444;   /* Error, breach, short, negative P&L */
+  --rl-accent-danger-dim: rgba(239,68,68,0.12);
+  --rl-accent-gold:    #fbbf24;   /* Highlight, premium, carry */
+  --rl-accent-gold-dim: rgba(251,191,36,0.12);
+
+  /* Currency-specific accents (subtle, for data density) */
+  --rl-currency-usd:   #10b981;
+  --rl-currency-eur:   #3b82f6;
+  --rl-currency-brl:   #f59e0b;
+  --rl-currency-gbp:   #8b5cf6;
+  --rl-currency-jpy:   #ef4444;
+
+  /* --------------------------------------------------------------------------
+     Typography — Inter Variable + JetBrains Mono
+     OpenType features: cv01 (single-story a), ss03 (geometric)
+     ------------------------------------------------------------------------- */
+
+  --rl-font-ui:        'Inter Variable', 'Inter', system-ui, -apple-system,
+                       'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --rl-font-mono:      'JetBrains Mono', ui-monospace, SFMono-Regular,
+                       Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+
+  /* Font feature settings — enabled globally on UI font */
+  --rl-font-features:  'cv01', 'ss03';
+
+  /* Type Scale — Fluid, responsive, negative tracking at display sizes */
+  --rl-text-display-xl: clamp(48px, 5vw, 72px);
+  --rl-text-display-lg: clamp(40px, 4vw, 64px);
+  --rl-text-display:    clamp(32px, 3.5vw, 48px);
+  --rl-text-h1:         clamp(28px, 2.5vw, 36px);
+  --rl-text-h2:         clamp(22px, 2vw, 28px);
+  --rl-text-h3:         20px;
+  --rl-text-body-lg:    18px;
+  --rl-text-body:       16px;
+  --rl-text-body-sm:    15px;
+  --rl-text-caption:    13px;
+  --rl-text-micro:      11px;
+
+  /* Weights — Three tier system (Linear) */
+  --rl-weight-light:    300;
+  --rl-weight-regular:  400;
+  --rl-weight-medium:   510;  /* Signature emphasis weight */
+  --rl-weight-semibold: 590;  /* Strong emphasis */
+  /* No 700 — max is 590 */
+
+  /* Line Heights */
+  --rl-leading-tight:   1.00;
+  --rl-leading-snug:    1.15;
+  --rl-leading-normal:  1.50;
+  --rl-leading-relaxed: 1.60;
+
+  /* Letter Spacing — Negative at display, normal below 16px */
+  --rl-tracking-tightest: -0.022em;
+  --rl-tracking-tighter:  -0.022em;
+  --rl-tracking-tight:    -0.022em;
+  --rl-tracking-snug:     -0.022em;
+  --rl-tracking-normal:   0;
+  --rl-tracking-wide:     0.01em;
+
+  /* --------------------------------------------------------------------------
+     Spacing — 8px base unit with micro-adjustments (Linear scale)
+     ------------------------------------------------------------------------- */
+  --rl-space-1:   1px;  --rl-space-2:   2px;  --rl-space-3:   4px;
+  --rl-space-4:   7px;  --rl-space-5:   8px;  --rl-space-6:   11px;
+  --rl-space-7:   12px; --rl-space-8:   16px; --rl-space-9:   19px;
+  --rl-space-10:  20px; --rl-space-11:  22px; --rl-space-12:  24px;
+  --rl-space-13:  28px; --rl-space-14:  32px; --rl-space-15:  35px;
+  --rl-space-16:  40px; --rl-space-18:  48px; --rl-space-20:  64px;
+  --rl-space-24:  80px;
+
+  /* --------------------------------------------------------------------------
+     Border Radius — Linear scale
+     ------------------------------------------------------------------------- */
+  --rl-radius-micro:   2px;      /* Inline badges, toolbar buttons */
+  --rl-radius-sm:      4px;      /* Small containers */
+  --rl-radius-default: 6px;      /* Buttons, inputs, functional */
+  --rl-radius-card:    8px;      /* Cards, dropdowns, popovers */
+  --rl-radius-panel:   12px;     /* Panels, featured cards */
+  --rl-radius-large:   22px;     /* Large panels */
+  --rl-radius-pill:    9999px;   /* Chips, filter pills */
+  --rl-radius-circle:  50%;      /* Icon buttons, avatars */
+
+  /* --------------------------------------------------------------------------
+     Depth & Elevation — Luminance stacking + chromatic shadows (Stripe)
+     ------------------------------------------------------------------------- */
+  --rl-shadow-micro:   0 1px 2px rgba(0,0,0,0.15);
+  --rl-shadow-sm:      0 2px 4px rgba(0,0,0,0.2);
+  --rl-shadow-card:    0 4px 12px rgba(0,0,0,0.25), 0 0 0 1px var(--rl-border-subtle);
+  --rl-shadow-elevated: 0 12px 28px rgba(0,0,0,0.35), 0 0 0 1px var(--rl-border-default);
+  --rl-shadow-modal:   0 24px 48px rgba(0,0,0,0.45), 0 0 0 1px var(--rl-border-strong), 0 0 0 4px rgba(59,130,246,0.15);
+  --rl-shadow-focus:   0 0 0 3px var(--rl-accent-blue-dim);
+  --rl-shadow-inset:   inset 0 2px 8px rgba(0,0,0,0.3);
+
+  /* Chromatic shadows for brand elevation (Stripe inspired) */
+  --rl-shadow-brand:   0 20px 40px -20px rgba(59,130,246,0.25), 0 10px 20px -10px rgba(0,0,0,0.2);
+  --rl-shadow-emerald: 0 20px 40px -20px rgba(16,185,129,0.2), 0 10px 20px -10px rgba(0,0,0,0.2);
+  --rl-shadow-danger:  0 20px 40px -20px rgba(239,68,68,0.2), 0 10px 20px -10px rgba(0,0,0,0.2);
+
+  /* --------------------------------------------------------------------------
+     Transitions
+     ------------------------------------------------------------------------- */
+  --rl-transition-fast:   80ms cubic-bezier(0.4, 0, 0.2, 1);
+  --rl-transition-base:   120ms cubic-bezier(0.4, 0, 0.2, 1);
+  --rl-transition-slow:   200ms cubic-bezier(0.4, 0, 0.2, 1);
+  --rl-transition-spring: 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* --------------------------------------------------------------------------
+     Z-Index Scale
+     ------------------------------------------------------------------------- */
+  --rl-z-base:      0;
+  --rl-z-dropdown:  100;
+  --rl-z-sticky:    200;
+  --rl-z-overlay:   300;
+  --rl-z-modal:     400;
+  --rl-z-popover:   500;
+  --rl-z-toast:     600;
+  --rl-z-tooltip:   700;
 }
 
-/* Light mode (auto via prefers-color-scheme) */
-@media (prefers-color-scheme: light) {
-  :root {
-    --rl-bg-deep: #f8fafc;
-    --rl-bg-base: #ffffff;
-    --rl-bg-elevated: #f1f5f9;
-    --rl-border: #e2e8f0;
-    --rl-border-strong: #cbd5e1;
-    --rl-text-primary: #0f172a;
-    --rl-text-secondary: #334155;
-    --rl-text-muted: #94a3b8;
-    --rl-text-subtle: #cbd5e1;
-  }
-}
+/* Light Mode — Automatic via prefers-color-scheme + manual toggle */
+@media (prefers-color-scheme: light) { /* ... */ }
+[data-theme="light"] { /* ... */ }
 ```
+
+### 4.1.1 UI/UX Decisions & Rationale
+
+| Decisão | Justificativa | Referência |
+|---------|---------------|------------|
+| **Dark-mode native** | Reduz fadiga ocular em sessões longas de análise; padrão em ferramentas quant (Bloomberg, Linear, Vercel) | Linear, Stripe |
+| **Luminance stacking (6 níveis)** | Hierarquia visual clara sem depender de cor; profundidade percebida via brilho | Linear |
+| **Single chromatic accent (blue)** | Disciplina visual; evita "natal" de cores; azul = ação/brand, semânticas = risco | Linear, Stripe |
+| **Semantic colors only for risk signals** | Emerald=ganho/longo, Amber=atenção/near-breach, Danger=breach/prejuízo, Gold=carry/premium | Fintech conventions |
+| **No pure white text (#f1f5f9)** | Previne halos e strain em fundo escuro; melhor legibilidade prolongada | Linear |
+| **Inter Variable + cv01/ss03** | Single-story 'a' melhora leitura em tamanhos pequenos; ss03 geométrico para números | Stripe, Vercel |
+| **JetBrains Mono + tabular-nums** | Alinhamento vertical de colunas numéricas; essencial para tabelas de risco | Quant UX |
+| **Fluid type scale (clamp)** | Responsivo sem breakpoints; escala contínua mobile→desktop | Modern CSS |
+| **Negative tracking at display sizes** | Aperto óptico em tamanhos grandes; equilíbrio visual | Typography best practice |
+| **Three-weight system (300/400/510/590)** | Sem 700; peso 510 como "signature emphasis" distinto do 500 padrão | Linear |
+| **8px base spacing + micro-steps** | Ritmo visual consistente; micro-ajustes (7, 11, 19px) para densidade de dados | Linear |
+| **Border radius scale (micro→pill→circle)** | Linguagem de forma consistente; pill para chips/filtros, circle para icon buttons | Systematic design |
+| **Chromatic shadows (brand/emerald/danger)** | Elevação com identidade; sombra azul em modais/primary, verde/vermelha em feedback | Stripe |
+| **Ghost buttons as default** | Ações secundárias não competem com primárias; Linear pattern | Linear |
+| **Focus-visible only + 3px brand ring** | Acessível (WCAG 2.4.7); não polui UI para usuários de mouse | a11y best practice |
+| **Command Palette (⌘K) as primary nav** | Power-user first; descoberta progressiva; extensível via registry | Linear, Superhuman, VS Code |
+| **Zustand persistence: preferences only** | Não persistir derived state (timeline, filters derivados); evita hidratação stale | React state best practice |
+| **PWA: CacheFirst artifacts, NetworkFirst API** | Dados históricos imutáveis → cache agressivo; API mutável → freshness | Workbox patterns |
+| **Tabular numerals everywhere** | Alinhamento de decimais em KPIs, tabelas, deltas; evita "dança" de números | Quant UX |
+| **Status dots with glow** | Sinal de confiança fintech; percepção imediata de estado (breach/ok/warning) | Bloomberg, TradingView |
+| **Micro copy: caption/micro (11-13px) uppercase + tracking-wide** | Metadados legíveis sem competir com dados; hierarquia tipográfica clara | Stripe |
 
 ### 4.2 State Management (Zustand + Persistence)
 ```typescript

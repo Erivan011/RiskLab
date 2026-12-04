@@ -1,0 +1,37 @@
+/* Theme CSS - Design system tokens for light/dark mode */
+/* This file provides theme-specific overrides; primary tokens are in tokens.css */
+
+:root[data-theme='light'] {
+  --rl-bg-deepest: #ffffff;
+  --rl-bg-deep: #f8fafc;
+  --rl-bg-card: #f1f5f9;
+  --rl-bg-elevated: #e2e8f0;
+  --rl-bg-hover: #cbd5e1;
+  
+  --rl-text-primary: #0f172a;
+  --rl-text-body: #334155;
+  --rl-text-subtle: #64748b;
+  --rl-text-muted: #94a3b8;
+  
+  --rl-accent-gold: #ca8a04;
+  --rl-accent-blue: #2563eb;
+  --rl-accent-steel: #475569;
+  --rl-accent-teal: #0d9488;
+  
+  --rl-border: #e2e8f0;
+  --rl-line: #d1d5db;
+  --rl-grid: #e2e8f0;
+}
+
+:root[data-theme='dark'] {
+  /* Dark mode overrides - inherits from tokens.css */
+  --rl-bg-deepest: #0B0E14;
+  --rl-bg-deep: #10141D;
+  --rl-bg-card: #151A26;
+  --rl-bg-elevated: #1C2232;
+  --rl-bg-hover: #232B3E;
+  
+  --rl-border: #232A3B;
+  --rl-line: #232A3B;
+  --rl-grid: #232A3B;
+}
