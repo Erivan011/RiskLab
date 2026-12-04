@@ -1,0 +1,41 @@
+/* RixLab Typography — Inter Variable + JetBrains Mono
+   Weights: 300 / 400 / 510 / 590 — no bold 700 (Linear discipline) */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300..590&family=JetBrains+Mono:wght@400..590&display=swap');
+
+.rl-eyebrow {
+  font-size: var(--rl-text-micro);
+  font-weight: var(--rl-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--rl-text-muted);
+}
+
+.rl-section-title {
+  font-size: var(--rl-text-h2);
+  font-weight: var(--rl-weight-medium);
+  line-height: var(--rl-leading-snug);
+  letter-spacing: var(--rl-tracking-snug);
+  color: var(--rl-text-primary);
+}
+
+.rl-hero {
+  font-size: var(--rl-text-display-lg);
+  font-weight: var(--rl-weight-light);
+  line-height: var(--rl-leading-tight);
+  letter-spacing: var(--rl-tracking-tightest);
+  color: var(--rl-text-primary);
+}
+
+.rl-number-mono {
+  font-family: var(--rl-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'zero';
+}
+
+/* Financial figure alignment — tabular figures everywhere in tables */
+table .rl-num,
+td.rl-num {
+  font-family: var(--rl-font-mono);
+  font-variant-numeric: tabular-nums;
+}
