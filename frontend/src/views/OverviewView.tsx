@@ -29,7 +29,7 @@ interface OverviewViewProps {
   onSelectCategory: (cat: string) => void;
 }
 
-const AGING_COLORS = ['#5B8DEF', '#D4B483', '#F59E0B', '#F87171'];
+const AGING_COLORS = ['#3B82F6', '#F59E0B', '#FBBF24', '#EF4444'];
 
 export function OverviewView({
   currentSlice,
@@ -155,9 +155,9 @@ export function OverviewView({
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 text-[10px] font-mono text-[var(--rl-text-subtle)]">
+          <div className="flex flex-wrap items-center gap-3 text-[10px] font-mono text-[var(--rl-text-muted)]">
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-xs bg-[#5B8DEF]" aria-hidden="true" />
+              <span className="w-2 h-2 rounded-xs bg-[#3B82F6]" aria-hidden="true" />
               Orçamento / Realizado
             </span>
             <span className="inline-flex items-center gap-1.5">
@@ -165,7 +165,7 @@ export function OverviewView({
               Impacto + (alta)
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-xs bg-[#34D399]" aria-hidden="true" />
+              <span className="w-2 h-2 rounded-xs bg-[#10B981]" aria-hidden="true" />
               Impacto − (economia)
             </span>
           </div>
@@ -210,9 +210,9 @@ export function OverviewView({
                         ? Number(row.BaseInvisivel ?? 0) + Number(row.Delta ?? 0)
                         : Number(row.BaseInvisivel ?? 0);
                     return (
-                      <div className="rounded-lg bg-[#10141D] border border-[#334155] px-3 py-2 shadow-xl font-mono text-xs tabular-nums space-y-1">
-                        <div className="text-[#D4B483] font-semibold">{String(label ?? row.etapa)}</div>
-                        <div className="flex justify-between gap-4 text-[#E2E8F0]">
+                      <div className="rounded-lg bg-[#121928] border border-[#3A4A66] px-3 py-2 shadow-xl font-mono text-xs tabular-nums space-y-1">
+                        <div className="text-[#F59E0B] font-semibold">{String(label ?? row.etapa)}</div>
+                        <div className="flex justify-between gap-4 text-[#D1D5DB]">
                           <span className="text-[#94A3B8]">
                             {row.Tipo === 'TOTAL' ? 'Nível total:' : 'Impacto na etapa:'}
                           </span>
@@ -220,7 +220,7 @@ export function OverviewView({
                         </div>
                         <div className="flex justify-between gap-4 text-[#94A3B8] text-[11px]">
                           <span>Acumulado após etapa:</span>
-                          <span className="text-[#F8FAFC]">{brl(cumLevel)}</span>
+                          <span className="text-[#F0F4F8]">{brl(cumLevel)}</span>
                         </div>
                       </div>
                     );
@@ -237,9 +237,9 @@ export function OverviewView({
                   {computedMetrics.waterfallBridge.map((entry, idx) => {
                     const fill =
                       entry.Tipo === 'TOTAL'
-                        ? '#5B8DEF'
+                        ? '#3B82F6'
                         : entry.signed < 0
-                        ? '#34D399'
+                        ? '#10B981'
                         : '#D4B483';
                     return <Cell key={idx} fill={fill} />;
                   })}
@@ -254,14 +254,14 @@ export function OverviewView({
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <h2 className="text-sm font-semibold text-[var(--rl-text-primary)]">
-                Evolução Mensal (Orçamento × Realizado &amp; Deriva FX)
+                Evolução Mensal (Orçamento × Realizado & Deriva FX)
               </h2>
               <p className="text-xs text-[var(--rl-text-subtle)] mt-0.5">
                 Clique em &ldquo;▶ Replay Jan–Out&rdquo; no topo para assistir à progressão acumulada mês a mês
               </p>
             </div>
             {hedgeRatioPct > 0 && (
-              <span className="text-[10px] font-mono tabular-nums px-2 py-0.5 rounded bg-[var(--rl-bg-elevated)] border border-[#5B8DEF]/60 text-[var(--rl-accent-gold)] whitespace-nowrap">
+              <span className="text-[10px] font-mono tabular-nums px-2 py-0.5 rounded bg-[var(--rl-bg-elevated)] border border-[#3B82F6]/60 text-[var(--rl-accent-gold)] whitespace-nowrap">
                 Cenário What-If: {hedgeRatioPct}%
               </span>
             )}
@@ -290,23 +290,23 @@ export function OverviewView({
                     if (!row) return null;
                     const totalDelta = row.Faturado - row.Orcado;
                     return (
-                      <div className="rounded-lg bg-[#10141D] border border-[#334155] px-3 py-2 shadow-xl font-mono text-xs tabular-nums space-y-1">
-                        <div className="text-[#D4B483] font-semibold">{String(label ?? row.mes)}</div>
+                      <div className="rounded-lg bg-[#121928] border border-[#3A4A66] px-3 py-2 shadow-xl font-mono text-xs tabular-nums space-y-1">
+                        <div className="text-[#F59E0B] font-semibold">{String(label ?? row.mes)}</div>
                         <div className="flex justify-between gap-4">
                           <span className="text-[#94A3B8]">Orçado (R$):</span>
                           <span className="text-[#E2E8F0]">{brl(row.Orcado)}</span>
                         </div>
                         <div className="flex justify-between gap-4">
                           <span className="text-[#94A3B8]">Faturado (R$):</span>
-                          <span className="text-[#5B8DEF]">{brl(row.Faturado)}</span>
+                          <span className="text-[#3B82F6]">{brl(row.Faturado)}</span>
                         </div>
                         <div className="flex justify-between gap-4">
                           <span className="text-[#94A3B8]">Deriva FX (R$):</span>
-                          <span className="text-[#D4B483]">{signedBrl(row.DerivaFX)}</span>
+                          <span className="text-[#FBBF24]">{signedBrl(row.DerivaFX)}</span>
                         </div>
                         <div className="pt-1 border-t border-[#232A3B] flex justify-between gap-4 text-[11px]">
                           <span className="text-[#94A3B8]">Desvio total:</span>
-                          <span className={totalDelta <= 0 ? 'text-emerald-300' : 'text-[#F87171]'}>
+                          <span className={totalDelta <= 0 ? 'text-[#10B981]' : 'text-[#EF4444]'}>
                             {signedBrl(totalDelta)}
                           </span>
                         </div>
@@ -324,16 +324,16 @@ export function OverviewView({
                 <Bar
                   dataKey="Faturado"
                   name="Faturado (R$)"
-                  fill="#5B8DEF"
+                  fill="#3B82F6"
                   radius={[3, 3, 0, 0]}
                 />
                 <Line
                   type="monotone"
                   dataKey="DerivaFX"
                   name="Deriva FX (R$)"
-                  stroke="#D4B483"
+                  stroke="#F59E0B"
                   strokeWidth={2.2}
-                  dot={{ r: 2.5, fill: '#D4B483' }}
+                  dot={{ r: 2.5, fill: '#F59E0B' }}
                   activeDot={{ r: 4.5 }}
                 />
               </ComposedChart>
@@ -465,7 +465,7 @@ export function OverviewView({
               <button
                 type="button"
                 onClick={() => onSelectCategory('ALL')}
-                className="text-[11px] font-mono text-[var(--rl-accent-gold)] underline cursor-pointer focus-ring"
+                className="text-[11px] font-mono text-[var(--rl-accent-gold)] underline cursor-pointer focus:ring-2 focus:ring-[var(--rl-accent-gold)] focus:ring-offset-2 rounded px-1 py-0.5"
               >
                 Limpar categoria
               </button>
@@ -496,7 +496,7 @@ export function OverviewView({
                     type="button"
                     aria-pressed={activeCat}
                     onClick={() => onSelectCategory(activeCat ? 'ALL' : cat.category)}
-                    className={`w-full text-left p-3.5 rounded-[8px] border tab-transition cursor-pointer focus-ring space-y-2 ${
+                    className={`w-full text-left p-3.5 rounded-[8px] border transition-all duration-200 cursor-pointer focus:ring-2 focus:ring-[var(--rl-accent-gold)] focus:ring-offset-2 focus:outline-none space-y-2 ${
                       activeCat
                         ? 'bg-[var(--rl-bg-elevated)] border-[var(--rl-accent-gold)]'
                         : 'bg-[var(--rl-bg-deep)] border-[var(--rl-border)] hover:bg-[var(--rl-bg-elevated)]/70 hover:border-[var(--rl-border-light)]'
@@ -519,21 +519,21 @@ export function OverviewView({
                     <div className="space-y-1">
                       <div className="w-full h-1.5 bg-[var(--rl-bg-deepest)] rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-[#334155]"
+                          className="h-full bg-[#3A4A66]"
                           style={{ width: `${budgetBarPct}%` }}
                         />
                       </div>
                       <div className="w-full h-1.5 bg-[var(--rl-bg-deepest)] rounded-full overflow-hidden">
                         <div
                           className={`h-full transition-all duration-500 ${
-                            isOverrun ? 'bg-[#5B8DEF]' : 'bg-emerald-400'
+                            isOverrun ? 'bg-[#3B82F6]' : 'bg-emerald-400'
                           }`}
                           style={{ width: `${actualBarPct}%` }}
                         />
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap justify-between gap-2 text-[11px] font-mono tabular-nums text-[var(--rl-text-subtle)]">
+                    <div className="flex flex-wrap justify-between gap-2 text-[11px] font-mono tabular-nums text-[var(--rl-text-muted)]">
                       <span>
                         Orçado: {brl(cat.budgetBrl)} · FX: {signedBrl(cat.fxEffectBrl)}
                       </span>

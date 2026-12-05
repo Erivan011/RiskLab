@@ -26,53 +26,64 @@ export interface KpiCardProps {
 }
 
 const TREND_CONFIG: Record<Trend, { icon: string; color: string }> = {
-  up: { icon: '↑', color: '#34D399' },
-  down: { icon: '↓', color: '#F87171' },
-  neutral: { icon: '→', color: '#94A3B8' },
+  up: { icon: '↑', color: '#10B981' },
+  down: { icon: '↓', color: '#EF4444' },
+  neutral: { icon: '→', color: '#9CA3AF' },
 };
 
 const TONE_STYLES: Record<
   KpiTone,
-  { borderTop: string; valueText: string; barFill: string }
+  { 
+    borderTop: string; 
+    valueText: string; 
+    barFill: string;
+    labelColor: string;
+  }
 > = {
   blue: {
-    borderTop: 'border-t-2 border-t-[#5B8DEF]',
-    valueText: 'text-[#F8FAFC]',
-    barFill: 'bg-[#5B8DEF]',
+    borderTop: 'border-t-2 border-t-[#3B82F6]',
+    valueText: 'text-[#E0F2FE]',
+    barFill: 'bg-[#3B82F6]',
+    labelColor: 'text-[#93C5FD]',
   },
   gold: {
-    borderTop: 'border-t-2 border-t-[#D4B483]',
-    valueText: 'text-[#D4B483]',
-    barFill: 'bg-[#D4B483]',
+    borderTop: 'border-t-2 border-t-[#F59E0B]',
+    valueText: 'text-[#FEF3C7]',
+    barFill: 'bg-[#F59E0B]',
+    labelColor: 'text-[#FDE68A]',
   },
   emerald: {
-    borderTop: 'border-t-2 border-t-emerald-400/80',
-    valueText: 'text-[#F8FAFC]',
-    barFill: 'bg-emerald-400/85',
+    borderTop: 'border-t-2 border-t-[#10B981]',
+    valueText: 'text-[#ECFDF5]',
+    barFill: 'bg-[#10B981]',
+    labelColor: 'text-[#A7F3D0]',
   },
   amber: {
-    borderTop: 'border-t-2 border-t-amber-400/80',
-    valueText: 'text-[#D4B483]',
-    barFill: 'bg-amber-400/85',
+    borderTop: 'border-t-2 border-t-[#F59E0B]',
+    valueText: 'text-[#FEF3C7]',
+    barFill: 'bg-[#F59E0B]',
+    labelColor: 'text-[#FDE68A]',
   },
   danger: {
-    borderTop: 'border-t-2 border-t-red-400/80',
-    valueText: 'text-red-300',
-    barFill: 'bg-red-400/85',
+    borderTop: 'border-t-2 border-t-[#EF4444]',
+    valueText: 'text-[#FEE2E2]',
+    barFill: 'bg-[#EF4444]',
+    labelColor: 'text-[#FECACA]',
   },
 };
 
 const BADGE_STYLES: Record<BadgeTone, string> = {
-  low: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300',
-  med: 'bg-amber-500/10 border-amber-500/30 text-amber-300',
-  high: 'bg-red-500/10 border-red-500/30 text-red-300',
-  info: 'bg-[#5B8DEF]/10 border-[#5B8DEF]/30 text-[#93B4D4]',
-  gold: 'bg-[#D4B483]/12 border-[#D4B483]/35 text-[#D4B483]',
+  low: 'bg-emerald-500/20 border-emerald-500/30 text-emerald-300',
+  med: 'bg-amber-500/20 border-amber-500/30 text-amber-300',
+  high: 'bg-red-500/20 border-red-500/30 text-red-300',
+  info: 'bg-[#3B82F6]/20 border-[#3B82F6]/30 text-[#93C5FD]',
+  gold: 'bg-[#F59E0B]/20 border-[#F59E0B]/30 text-[#FDE68A]',
 };
 
 /**
  * Institutional Hero KPI card supporting semantic accent bars, icon slots,
  * threshold badges, benchmark comparisons, and utilization/progress tracks.
+ * Enhanced for better readability and visual hierarchy.
  */
 export function KpiCard({
   label,
@@ -110,13 +121,13 @@ export function KpiCard({
       className={`rl-kpi-card glass-card hover-glow p-4 flex flex-col justify-between gap-2.5 ${toneCfg.borderTop}`}
     >
       <div className="flex items-center justify-between gap-2 min-w-0">
-        <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--rl-text-subtle)] truncate">
+        <span className="text-[11px] font-mono uppercase tracking-wider font-medium" style={{ color: toneCfg.labelColor }}>
           {label}
         </span>
         <div className="flex items-center gap-1.5 shrink-0">
           {badge && (
             <span
-              className={`px-1.5 py-0.5 rounded-[4px] border text-[10px] font-mono leading-none whitespace-nowrap ${BADGE_STYLES[badgeTone]}`}
+              className={`px-1.5 py-0.5 rounded-[6px] border text-[10px] font-mono leading-none whitespace-nowrap font-medium ${BADGE_STYLES[badgeTone]}`}
             >
               {badge}
             </span>
@@ -126,11 +137,12 @@ export function KpiCard({
       </div>
 
       <div
-        className={`text-xl sm:text-2xl font-bold font-mono tabular-nums tracking-tight whitespace-nowrap ${toneCfg.valueText}`}
+        className={`text-2xl sm:text-2.5xl font-bold font-mono tabular-nums tracking-tight whitespace-nowrap ${toneCfg.valueText}`}
+        style={{ lineHeight: '1.1' }}
       >
         {value}
         {secondaryValue && (
-          <span className="text-sm font-normal text-[var(--rl-text-subtle)] ml-1.5">
+          <span className="text-base font-normal text-[var(--rl-text-subtle)] ml-2 block font-medium">
             {secondaryValue}
           </span>
         )}
@@ -140,17 +152,17 @@ export function KpiCard({
         <div className="space-y-1.5">
           {(benchmarkLeft || benchmarkRight) && (
             <div className="flex justify-between items-center gap-2 text-[11px] font-mono tabular-nums text-[var(--rl-text-subtle)]">
-              <span className="truncate">{benchmarkLeft}</span>
+              <span className="truncate font-medium">{benchmarkLeft}</span>
               {benchmarkRight && (
-                <span className="text-[var(--rl-text-body)] shrink-0">{benchmarkRight}</span>
+                <span className="text-[var(--rl-text-body)] shrink-0 font-medium">{benchmarkRight}</span>
               )}
             </div>
           )}
 
           {clampedPct !== null && (
-            <div className="relative w-full h-1.5 bg-[var(--rl-bg-deepest)] border border-[var(--rl-hairline)] rounded-full overflow-hidden">
+            <div className="relative w-full h-2 bg-[var(--rl-bg-deepest)] border border-[var(--rl-hairline)] rounded-full overflow-hidden">
               <div
-                className={`h-full transition-all duration-500 ${barToneCfg.barFill}`}
+                className={`h-full transition-all duration-500 ease-out ${barToneCfg.barFill}`}
                 style={{ width: `${clampedPct}%` }}
               />
               {typeof thresholdTickPct === 'number' && (
@@ -170,15 +182,15 @@ export function KpiCard({
                   <span
                     aria-label={trendLabel ?? trend}
                     style={{ color: trendCfg.color }}
-                    className="font-bold leading-none"
+                    className="font-bold text-base leading-none"
                   >
                     {trendCfg.icon}
                   </span>
                 )}
-                {trendLabel && <span className="truncate">{trendLabel}</span>}
-                {sub && !trendLabel && <span className="truncate">{sub}</span>}
+                {trendLabel && <span className="truncate font-medium">{trendLabel}</span>}
+                {sub && !trendLabel && <span className="truncate font-medium">{sub}</span>}
                 {footerNote && !trendLabel && !sub && (
-                  <span className="truncate">{footerNote}</span>
+                  <span className="truncate font-medium">{footerNote}</span>
                 )}
               </div>
             </div>
