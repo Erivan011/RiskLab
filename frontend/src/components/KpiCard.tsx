@@ -121,14 +121,12 @@ export function KpiCard({
       className={`rl-kpi-card glass-card hover-glow p-4 flex flex-col justify-between gap-2.5 ${toneCfg.borderTop}`}
     >
       <div className="flex items-center justify-between gap-2 min-w-0">
-        <span className="text-[11px] font-mono uppercase tracking-wider font-medium" style={{ color: toneCfg.labelColor }}>
+        <span className="text-xs font-mono uppercase tracking-wider font-medium" style={{ color: toneCfg.labelColor, fontSize: '11px' }}>
           {label}
         </span>
         <div className="flex items-center gap-1.5 shrink-0">
           {badge && (
-            <span
-              className={`px-1.5 py-0.5 rounded-[6px] border text-[10px] font-mono leading-none whitespace-nowrap font-medium ${BADGE_STYLES[badgeTone]}`}
-            >
+            <span className={`px-1.5 py-0.5 rounded-[6px] border text-xs font-mono leading-none whitespace-nowrap font-medium ${BADGE_STYLES[badgeTone]}`}>
               {badge}
             </span>
           )}
@@ -151,7 +149,7 @@ export function KpiCard({
       {(benchmarkLeft || benchmarkRight || clampedPct !== null || footerNote || sub || trendCfg) && (
         <div className="space-y-1.5">
           {(benchmarkLeft || benchmarkRight) && (
-            <div className="flex justify-between items-center gap-2 text-[11px] font-mono tabular-nums text-[var(--rl-text-subtle)]">
+            <div className="flex justify-between items-center gap-2 text-xs font-mono tabular-nums text-[var(--rl-text-subtle)]">
               <span className="truncate font-medium">{benchmarkLeft}</span>
               {benchmarkRight && (
                 <span className="text-[var(--rl-text-body)] shrink-0 font-medium">{benchmarkRight}</span>
@@ -176,7 +174,7 @@ export function KpiCard({
           )}
 
           {(footerNote || sub || trendCfg) && (
-            <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-[var(--rl-text-muted)]">
+            <div className="flex items-center justify-between gap-2 space-y-1.5 text-xs font-mono text-[var(--rl-text-muted)]">
               <div className="flex items-center gap-1.5 min-w-0 truncate">
                 {trendCfg && (
                   <span

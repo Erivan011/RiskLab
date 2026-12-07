@@ -69,8 +69,9 @@ export function useCommandPalette(options: UseCommandPaletteOptions = {}) {
     setSelectedIdx(0);
   }, [query, isOpen]);
 
-  // Ctrl+K / Cmd+K and Escape
+  // Ctrl+K / Cmd+K and Escape (only in browser)
   useEffect(() => {
+    if (typeof window === 'undefined') return;
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();

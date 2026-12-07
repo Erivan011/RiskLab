@@ -699,7 +699,7 @@ export default function App({
         actions={commandActions}
         onQueryChange={setCommandQuery}
         onSelectIdx={setCommandSelectedIdx}
-        onClose={() => closeCommandPalette(false)}
+        onClose={() => closeCommandPalette()}
         onExecute={(cmd) => {
           cmd.run();
           closeCommandPalette(true);
