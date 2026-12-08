@@ -240,7 +240,7 @@ export function OrderDrawer({ order, onClose, cutoffDate }: OrderDrawerProps) {
     if (!order) return [];
     return [
       { key: 'fx', label: 'Câmbio (FX)', value: order.shapleyFxBrl, color: '#D4B483' },
-      { key: 'price', label: 'Preço', value: order.shapleyPriceBrl, color: '#2DD4BF' },
+      { key: 'price', label: 'Preço', value: order.shapleyPriceBrl, color: '#34D399' },
       { key: 'vol', label: 'Volume', value: order.shapleyVolBrl, color: '#5B8DEF' },
       { key: 'mix', label: 'Composição', value: order.shapleyMixBrl, color: '#94A3B8' },
     ];

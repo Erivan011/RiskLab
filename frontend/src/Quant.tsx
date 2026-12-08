@@ -356,7 +356,7 @@ export function Quant({ report, currency, mode, onSelectCurrency }: QuantProps) 
                         type="monotone"
                         dataKey="studentPct"
                         name="VaR t-Student (%)"
-                        stroke="#2DD4BF"
+                        stroke="#34D399"
                         strokeWidth={2}
                         dot={{ r: 4 }}
                         connectNulls={false}

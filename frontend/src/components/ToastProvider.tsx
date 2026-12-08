@@ -10,7 +10,7 @@ export interface Toast {
 
 const VARIANT_STYLES: Record<ToastVariant, string> = {
   info: 'border-[#5B759B] text-[#93B4D4] bg-[#5B759B]/10',
-  success: 'border-green-500/40 text-green-400 bg-green-500/10',
+  success: 'border-emerald-500/40 text-emerald-300 bg-emerald-500/10',
   warning: 'border-amber-400/40 text-amber-300 bg-amber-400/10',
   error: 'border-red-500/40 text-red-400 bg-red-500/10',
 };

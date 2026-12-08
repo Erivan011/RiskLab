@@ -29,7 +29,7 @@ interface OverviewViewProps {
   onSelectCategory: (cat: string) => void;
 }
 
-const AGING_COLORS = ['#3B82F6', '#F59E0B', '#FBBF24', '#EF4444'];
+const AGING_COLORS = ['#5B8DEF', '#F59E0B', '#FBBF24', '#F87171'];
 
 export function OverviewView({
   currentSlice,
@@ -159,7 +159,7 @@ export function OverviewView({
 
           <div className="flex flex-wrap items-center gap-3 text-[10px] font-mono text-[var(--rl-text-muted)]">
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-xs bg-[#3B82F6]" aria-hidden="true" />
+              <span className="w-2 h-2 rounded-xs bg-[#5B8DEF]" aria-hidden="true" />
               Orçamento / Realizado
             </span>
             <span className="inline-flex items-center gap-1.5">
@@ -167,7 +167,7 @@ export function OverviewView({
               Impacto + (alta)
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-xs bg-[#10B981]" aria-hidden="true" />
+              <span className="w-2 h-2 rounded-xs bg-[#34D399]" aria-hidden="true" />
               Impacto − (economia)
             </span>
           </div>
@@ -239,9 +239,9 @@ export function OverviewView({
                   {computedMetrics.waterfallBridge.map((entry, idx) => {
                     const fill =
                       entry.Tipo === 'TOTAL'
-                        ? '#3B82F6'
+                        ? '#5B8DEF'
                         : entry.signed < 0
-                        ? '#10B981'
+                        ? '#34D399'
                         : '#D4B483';
                     return <Cell key={idx} fill={fill} />;
                   })}
@@ -263,7 +263,7 @@ export function OverviewView({
               </p>
             </div>
             {hedgeRatioPct > 0 && (
-              <span className="text-[10px] font-mono tabular-nums px-2 py-0.5 rounded bg-[var(--rl-bg-elevated)] border border-[#3B82F6]/60 text-[var(--rl-accent-gold)] whitespace-nowrap">
+              <span className="text-[10px] font-mono tabular-nums px-2 py-0.5 rounded bg-[var(--rl-bg-elevated)] border border-[#5B8DEF]/60 text-[var(--rl-accent-gold)] whitespace-nowrap">
                 Cenário What-If: {hedgeRatioPct}%
               </span>
             )}
@@ -326,7 +326,7 @@ export function OverviewView({
                 <Bar
                   dataKey="Faturado"
                   name="Faturado (R$)"
-                  fill="#3B82F6"
+                  fill="#5B8DEF"
                   radius={[3, 3, 0, 0]}
                 />
                 <Line
@@ -528,7 +528,7 @@ export function OverviewView({
                       <div className="w-full h-1.5 bg-[var(--rl-bg-deepest)] rounded-full overflow-hidden">
                         <div
                           className={`h-full transition-all duration-500 ${
-                            isOverrun ? 'bg-[#3B82F6]' : 'bg-emerald-400'
+                            isOverrun ? 'bg-[#5B8DEF]' : 'bg-emerald-400'
                           }`}
                           style={{ width: `${actualBarPct}%` }}
                         />
