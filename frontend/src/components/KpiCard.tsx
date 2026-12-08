@@ -26,64 +26,72 @@ export interface KpiCardProps {
 }
 
 const TREND_CONFIG: Record<Trend, { icon: string; color: string }> = {
-  up: { icon: '↑', color: '#10B981' },
-  down: { icon: '↓', color: '#EF4444' },
-  neutral: { icon: '→', color: '#9CA3AF' },
+  up: { icon: '↑', color: 'var(--rl-risk-low)' },
+  down: { icon: '↓', color: 'var(--rl-risk-high)' },
+  neutral: { icon: '→', color: 'var(--rl-text-muted)' },
 };
 
+/**
+ * Tono → tokens do design system institucional (--rl-accent-*).
+ * Substitui os hex hardcoded que divergiam do sistema (gold #D4B483, blue #5B8DEF).
+ */
 const TONE_STYLES: Record<
   KpiTone,
-  { 
-    borderTop: string; 
-    valueText: string; 
+  {
+    borderTop: string;
+    valueText: string;
     barFill: string;
     labelColor: string;
   }
 > = {
   blue: {
-    borderTop: 'border-t-2 border-t-[#3B82F6]',
-    valueText: 'text-[#E0F2FE]',
-    barFill: 'bg-[#3B82F6]',
-    labelColor: 'text-[#93C5FD]',
+    borderTop: 'border-t-2 border-t-[var(--rl-accent-blue)]',
+    valueText: 'text-[var(--rl-accent-blue)]',
+    barFill: 'bg-[var(--rl-accent-blue)]',
+    labelColor: 'text-[var(--rl-text-body)]',
   },
   gold: {
-    borderTop: 'border-t-2 border-t-[#F59E0B]',
-    valueText: 'text-[#FEF3C7]',
-    barFill: 'bg-[#F59E0B]',
-    labelColor: 'text-[#FDE68A]',
+    borderTop: 'border-t-2 border-t-[var(--rl-accent-gold)]',
+    valueText: 'text-[var(--rl-accent-gold)]',
+    barFill: 'bg-[var(--rl-accent-gold)]',
+    labelColor: 'text-[var(--rl-text-body)]',
   },
   emerald: {
-    borderTop: 'border-t-2 border-t-[#10B981]',
-    valueText: 'text-[#ECFDF5]',
-    barFill: 'bg-[#10B981]',
-    labelColor: 'text-[#A7F3D0]',
+    borderTop: 'border-t-2 border-t-[var(--rl-accent-emerald)]',
+    valueText: 'text-[var(--rl-accent-emerald)]',
+    barFill: 'bg-[var(--rl-accent-emerald)]',
+    labelColor: 'text-[var(--rl-text-body)]',
   },
   amber: {
-    borderTop: 'border-t-2 border-t-[#F59E0B]',
-    valueText: 'text-[#FEF3C7]',
-    barFill: 'bg-[#F59E0B]',
-    labelColor: 'text-[#FDE68A]',
+    borderTop: 'border-t-2 border-t-[var(--rl-risk-med)]',
+    valueText: 'text-[var(--rl-risk-med)]',
+    barFill: 'bg-[var(--rl-risk-med)]',
+    labelColor: 'text-[var(--rl-text-body)]',
   },
   danger: {
-    borderTop: 'border-t-2 border-t-[#EF4444]',
-    valueText: 'text-[#FEE2E2]',
-    barFill: 'bg-[#EF4444]',
-    labelColor: 'text-[#FECACA]',
+    borderTop: 'border-t-2 border-t-[var(--rl-accent-danger)]',
+    valueText: 'text-[var(--rl-accent-danger)]',
+    barFill: 'bg-[var(--rl-accent-danger)]',
+    labelColor: 'text-[var(--rl-text-body)]',
   },
-};
-
-const BADGE_STYLES: Record<BadgeTone, string> = {
-  low: 'bg-emerald-500/20 border-emerald-500/30 text-emerald-300',
-  med: 'bg-amber-500/20 border-amber-500/30 text-amber-300',
-  high: 'bg-red-500/20 border-red-500/30 text-red-300',
-  info: 'bg-[#3B82F6]/20 border-[#3B82F6]/30 text-[#93C5FD]',
-  gold: 'bg-[#F59E0B]/20 border-[#F59E0B]/30 text-[#FDE68A]',
 };
 
 /**
- * Institutional Hero KPI card supporting semantic accent bars, icon slots,
- * threshold badges, benchmark comparisons, and utilization/progress tracks.
- * Enhanced for better readability and visual hierarchy.
+ * Badge → tokens semânticos de risco (--rl-risk-*), com background/borda translúcidos
+ * via color-mix para manter o vidro institucional.
+ */
+const BADGE_STYLES: Record<BadgeTone, string> = {
+  low: 'bg-[color-mix(in_srgb,var(--rl-risk-low)_18%,transparent)] border-[color-mix(in_srgb,var(--rl-risk-low)_40%,transparent)] text-[var(--rl-risk-low)]',
+  med: 'bg-[color-mix(in_srgb,var(--rl-risk-med)_18%,transparent)] border-[color-mix(in_srgb,var(--rl-risk-med)_40%,transparent)] text-[var(--rl-risk-med)]',
+  high: 'bg-[color-mix(in_srgb,var(--rl-risk-high)_18%,transparent)] border-[color-mix(in_srgb,var(--rl-risk-high)_40%,transparent)] text-[var(--rl-risk-high)]',
+  info: 'bg-[color-mix(in_srgb,var(--rl-accent-blue)_18%,transparent)] border-[color-mix(in_srgb,var(--rl-accent-blue)_40%,transparent)] text-[var(--rl-accent-blue)]',
+  gold: 'bg-[color-mix(in_srgb,var(--rl-accent-gold)_18%,transparent)] border-[color-mix(in_srgb,var(--rl-accent-gold)_40%,transparent)] text-[var(--rl-accent-gold)]',
+};
+
+/**
+ * Institutional Hero KPI card.
+ * Unificado no design system --rl-*: accents, semântica de risco, raios e sombras.
+ * Hierarquia: label → valor grande → benchmarks → barra de progresso.
  */
 export function KpiCard({
   label,
@@ -118,15 +126,20 @@ export function KpiCard({
     <div
       role="region"
       aria-label={ariaLabel ?? label}
-      className={`rl-kpi-card glass-card hover-glow p-4 flex flex-col justify-between gap-2.5 ${toneCfg.borderTop}`}
+      className={`rl-kpi-card glass-card hover-glow p-4 flex flex-col justify-between gap-3 ${toneCfg.borderTop}`}
     >
       <div className="flex items-center justify-between gap-2 min-w-0">
-        <span className="text-xs font-mono uppercase tracking-wider font-medium" style={{ color: toneCfg.labelColor, fontSize: '11px' }}>
+        <span
+          className="text-xs font-mono uppercase tracking-widest font-semibold"
+          style={{ color: toneCfg.labelColor }}
+        >
           {label}
         </span>
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           {badge && (
-            <span className={`px-1.5 py-0.5 rounded-[6px] border text-xs font-mono leading-none whitespace-nowrap font-medium ${BADGE_STYLES[badgeTone]}`}>
+            <span
+              className={`px-2 py-0.5 rounded-[var(--rl-radius-pill)] border text-xs font-mono leading-none whitespace-nowrap font-semibold ${BADGE_STYLES[badgeTone]}`}
+            >
               {badge}
             </span>
           )}
@@ -134,31 +147,46 @@ export function KpiCard({
         </div>
       </div>
 
-      <div
-        className={`text-2xl sm:text-2.5xl font-bold font-mono tabular-nums tracking-tight whitespace-nowrap ${toneCfg.valueText}`}
-        style={{ lineHeight: '1.1' }}
-      >
-        {value}
+      <div className="flex flex-col gap-1">
+        <div
+          className="text-2xl font-bold font-mono tabular-nums tracking-tight"
+          style={{ color: toneCfg.valueText, lineHeight: '1.05' }}
+        >
+          {value}
+        </div>
         {secondaryValue && (
-          <span className="text-base font-normal text-[var(--rl-text-subtle)] ml-2 block font-medium">
+          <span className="text-sm font-medium text-[var(--rl-text-subtle)]">
             {secondaryValue}
           </span>
         )}
       </div>
 
       {(benchmarkLeft || benchmarkRight || clampedPct !== null || footerNote || sub || trendCfg) && (
-        <div className="space-y-1.5">
+        <div className="flex flex-col gap-2">
           {(benchmarkLeft || benchmarkRight) && (
-            <div className="flex justify-between items-center gap-2 text-xs font-mono tabular-nums text-[var(--rl-text-subtle)]">
-              <span className="truncate font-medium">{benchmarkLeft}</span>
+            <div className="flex justify-between items-center gap-2 text-xs font-mono tabular-nums">
+              {benchmarkLeft && (
+                <span className="truncate font-medium text-[var(--rl-text-subtle)]">
+                  {benchmarkLeft}
+                </span>
+              )}
               {benchmarkRight && (
-                <span className="text-[var(--rl-text-body)] shrink-0 font-medium">{benchmarkRight}</span>
+                <span className="text-[var(--rl-text-body)] shrink-0 font-semibold">
+                  {benchmarkRight}
+                </span>
               )}
             </div>
           )}
 
           {clampedPct !== null && (
-            <div className="relative w-full h-2 bg-[var(--rl-bg-deepest)] border border-[var(--rl-hairline)] rounded-full overflow-hidden">
+            <div
+              role="progressbar"
+              aria-valuenow={clampedPct}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label={label}
+              className="relative w-full h-2 bg-[var(--rl-bg-deepest)] border border-[var(--rl-hairline)] rounded-full overflow-hidden"
+            >
               <div
                 className={`h-full transition-all duration-500 ease-out ${barToneCfg.barFill}`}
                 style={{ width: `${clampedPct}%` }}
@@ -174,7 +202,7 @@ export function KpiCard({
           )}
 
           {(footerNote || sub || trendCfg) && (
-            <div className="flex items-center justify-between gap-2 space-y-1.5 text-xs font-mono text-[var(--rl-text-muted)]">
+            <div className="flex items-center justify-between gap-2 text-xs font-mono text-[var(--rl-text-muted)]">
               <div className="flex items-center gap-1.5 min-w-0 truncate">
                 {trendCfg && (
                   <span

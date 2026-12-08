@@ -304,7 +304,7 @@ export function Quant({ report, currency, mode, onSelectCurrency }: QuantProps) 
                 <div className="h-64 rl-chart-host">
                   <ResponsiveContainer width="100%" height="100%">
                     <ComposedChart data={exceptionSeries}>
-                      <CartesianGrid stroke="#232A3B" strokeDasharray="3 3" vertical={false} />
+                      <CartesianGrid stroke="var(--rl-grid)" strokeDasharray="3 3" vertical={false} />
                       <XAxis dataKey="date" stroke="#94A3B8" fontSize={11} />
                       <YAxis
                         stroke="#94A3B8"
@@ -313,14 +313,14 @@ export function Quant({ report, currency, mode, onSelectCurrency }: QuantProps) 
                       />
                       <Tooltip
                         contentStyle={{
-                          background: '#10141D',
-                          borderColor: '#334155',
+                          background: 'var(--rl-bg-elevated)',
+                          border: '1px solid var(--rl-border)',
                           borderRadius: '8px',
                           fontSize: '12px',
                           fontFamily: 'monospace',
                         }}
-                        itemStyle={{ color: '#E2E8F0' }}
-                        labelStyle={{ color: '#D4B483' }}
+                        itemStyle={{ color: 'var(--rl-text-body)' }}
+                        labelStyle={{ color: 'var(--rl-accent-gold)' }}
                         formatter={(v: unknown, name: unknown) => [
                           v == null ? '—' : `${Number(v).toFixed(2).replace('.', ',')}%`,
                           String(name ?? ''),
@@ -346,7 +346,7 @@ export function Quant({ report, currency, mode, onSelectCurrency }: QuantProps) 
                         type="monotone"
                         dataKey="cornish_fisherPct"
                         name="VaR Cornish–Fisher (%)"
-                        stroke="#E2E8F0"
+                        stroke="var(--rl-text-secondary)"
                         strokeDasharray="4 3"
                         strokeWidth={2}
                         dot={{ r: 4 }}
@@ -592,7 +592,7 @@ export function Quant({ report, currency, mode, onSelectCurrency }: QuantProps) 
                     garch: x.garch * 100,
                   }))}
                 >
-                  <CartesianGrid stroke="#232A3B" strokeDasharray="3 3" />
+                  <CartesianGrid stroke="var(--rl-grid)" strokeDasharray="3 3" />
                   <XAxis dataKey="month" stroke="#94A3B8" fontSize={11} />
                   <YAxis
                     stroke="#94A3B8"
@@ -600,11 +600,11 @@ export function Quant({ report, currency, mode, onSelectCurrency }: QuantProps) 
                     tickFormatter={(v) => `${Number(v).toFixed(0)}%`}
                   />
                   <Tooltip
-                    itemStyle={{ color: '#E2E8F0' }}
-                    labelStyle={{ color: '#D4B483' }}
+                    itemStyle={{ color: 'var(--rl-text-body)' }}
+                    labelStyle={{ color: 'var(--rl-accent-gold)' }}
                     contentStyle={{
-                      background: '#10141D',
-                      borderColor: '#334155',
+                      background: 'var(--rl-bg-elevated)',
+                      border: '1px solid var(--rl-border)',
                       borderRadius: '8px',
                       fontSize: '12px',
                       fontFamily: 'monospace',

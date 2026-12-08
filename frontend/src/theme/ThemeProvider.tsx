@@ -16,9 +16,10 @@ const ThemeContext = createContext<ThemeContextValue>({
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(() => {
-    const saved = localStorage.getItem('rixlab-theme');
-    if (saved === 'light' || saved === 'dark') return saved;
-    return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    if (typeof window === 'undefined') return 'dark';
+    const saved = window.localStorage.getItem('rixlab-theme');
+    if (saved === 'dark' || saved === 'light') return saved;
+    return 'dark';
   });
 
   useEffect(() => {

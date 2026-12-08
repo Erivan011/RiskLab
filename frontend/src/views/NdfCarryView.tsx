@@ -238,7 +238,7 @@ export function NdfCarryView({
                   <div className="relative h-2 bg-[var(--rl-bg-card)] rounded-full border border-[var(--rl-border)]">
                     <span
                       aria-hidden="true"
-                      className="absolute top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-[#5B8DEF] border border-[#0B0E14]"
+                      className="absolute top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-[#5B8DEF] border border-[var(--rl-bg-card)]"
                       style={{ left: `calc(${toPos(spot)}% - 5px)` }}
                       title={`Spot: ${spot.toFixed(4)}`}
                     />

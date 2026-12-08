@@ -251,7 +251,7 @@ export function GlobalExposure({
                 barGap={2}
                 barCategoryGap="22%"
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="#232A3B" horizontal={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--rl-grid)" horizontal={false} />
                 <XAxis
                   type="number"
                   stroke="#94A3B8"
@@ -276,28 +276,28 @@ export function GlobalExposure({
                     if (!row) return null;
                     const deltaPct = row.budget > 0 ? (row.delta / row.budget) * 100 : 0;
                     return (
-                      <div className="rounded-lg bg-[#10141D] border border-[#334155] px-3 py-2 shadow-xl font-mono text-xs tabular-nums space-y-1">
+                      <div className="chart-tooltip space-y-1">
                         <div className="flex items-center justify-between gap-4">
-                          <span className="text-[#D4B483] font-semibold">{row.name}</span>
-                          <span className="text-[#94A3B8] text-[10px]">{row.orders} pedidos</span>
+                          <span className="ct-title">{row.name}</span>
+                          <span className="ct-label text-[10px]">{row.orders} pedidos</span>
                         </div>
-                        <div className="flex justify-between gap-4 text-[#94A3B8]">
+                        <div className="flex justify-between gap-4 ct-label">
                           <span>Orçado:</span>
-                          <span className="text-[#E2E8F0]">{money(row.budget)}</span>
+                          <span className="ct-value">{money(row.budget)}</span>
                         </div>
-                        <div className="flex justify-between gap-4 text-[#94A3B8]">
+                        <div className="flex justify-between gap-4 ct-label">
                           <span>Realizado:</span>
-                          <span className="text-[#5B8DEF] font-semibold">{money(row.actual)}</span>
+                          <span className="ct-value text-[var(--rl-accent-blue)] font-semibold">{money(row.actual)}</span>
                         </div>
-                        <div className="flex justify-between gap-4 text-[#94A3B8]">
+                        <div className="flex justify-between gap-4 ct-label">
                           <span>Desvio:</span>
-                          <span className={row.delta > 0 ? 'text-[#D4B483]' : 'text-[#34D399]'}>
+                          <span className={row.delta > 0 ? 'ct-value text-[var(--rl-accent-gold)]' : 'ct-value text-[var(--rl-risk-low)]'}>
                             {signedBrlExact(row.delta)} ({percentSigned(deltaPct, 1)})
                           </span>
                         </div>
-                        <div className="flex justify-between gap-4 text-[#94A3B8] text-[11px] pt-0.5 border-t border-[#232A3B]">
+                        <div className="flex justify-between gap-4 ct-label text-[11px] pt-0.5 border-t border-[var(--rl-hairline)]">
                           <span>Participação:</span>
-                          <span className="text-[#F8FAFC]">{percent(row.share)}</span>
+                          <span className="ct-value">{percent(row.share)}</span>
                         </div>
                       </div>
                     );
@@ -306,7 +306,7 @@ export function GlobalExposure({
                 <Bar
                   dataKey="budget"
                   name="Orçamento (R$)"
-                  fill="#334155"
+                  fill="var(--rl-plot-base)"
                   radius={[0, 3, 3, 0]}
                   animationDuration={600}
                 />

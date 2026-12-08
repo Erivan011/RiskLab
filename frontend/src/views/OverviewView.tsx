@@ -114,8 +114,10 @@ export function OverviewView({
                 </span>
               </div>
 
-              <div className="flex flex-col gap-1">
-                <DeltaChip value={item.val} format={signedBrl} inline />
+              <div className="flex flex-col gap-1.5">
+                <div className="flex items-baseline justify-between gap-2">
+                  <DeltaChip value={item.val} format={signedBrl} inline className="text-[15px]" />
+                </div>
                 <div className="w-full h-1 bg-[var(--rl-bg-deepest)] rounded-full overflow-hidden">
                   <div
                     className={`h-full transition-all duration-500 ${barColor}`}
@@ -176,7 +178,7 @@ export function OverviewView({
                 data={computedMetrics.waterfallBridge}
                 margin={{ top: 10, right: 12, left: 4, bottom: 5 }}
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="#232A3B" vertical={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--rl-grid)" vertical={false} />
                 <XAxis
                   dataKey="etapa"
                   stroke="#94A3B8"
@@ -210,17 +212,17 @@ export function OverviewView({
                         ? Number(row.BaseInvisivel ?? 0) + Number(row.Delta ?? 0)
                         : Number(row.BaseInvisivel ?? 0);
                     return (
-                      <div className="rounded-lg bg-[#121928] border border-[#3A4A66] px-3 py-2 shadow-xl font-mono text-xs tabular-nums space-y-1">
-                        <div className="text-[#F59E0B] font-semibold">{String(label ?? row.etapa)}</div>
-                        <div className="flex justify-between gap-4 text-[#D1D5DB]">
-                          <span className="text-[#94A3B8]">
+                      <div className="chart-tooltip space-y-1">
+                        <div className="ct-title">{String(label ?? row.etapa)}</div>
+                        <div className="flex justify-between gap-4 ct-value">
+                          <span className="ct-label">
                             {row.Tipo === 'TOTAL' ? 'Nível total:' : 'Impacto na etapa:'}
                           </span>
                           <span>{row.Tipo === 'TOTAL' ? brl(signed) : signedBrl(signed)}</span>
                         </div>
-                        <div className="flex justify-between gap-4 text-[#94A3B8] text-[11px]">
+                        <div className="flex justify-between gap-4 ct-label text-[11px]">
                           <span>Acumulado após etapa:</span>
-                          <span className="text-[#F0F4F8]">{brl(cumLevel)}</span>
+                          <span className="ct-value">{brl(cumLevel)}</span>
                         </div>
                       </div>
                     );
@@ -273,7 +275,7 @@ export function OverviewView({
                 data={monthlyChartSeries}
                 margin={{ top: 10, right: 12, left: 0, bottom: 5 }}
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="#232A3B" vertical={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--rl-grid)" vertical={false} />
                 <XAxis dataKey="mes" stroke="#94A3B8" fontSize={11} tickLine={false} />
                 <YAxis
                   stroke="#94A3B8"
@@ -290,23 +292,23 @@ export function OverviewView({
                     if (!row) return null;
                     const totalDelta = row.Faturado - row.Orcado;
                     return (
-                      <div className="rounded-lg bg-[#121928] border border-[#3A4A66] px-3 py-2 shadow-xl font-mono text-xs tabular-nums space-y-1">
-                        <div className="text-[#F59E0B] font-semibold">{String(label ?? row.mes)}</div>
+                      <div className="chart-tooltip space-y-1">
+                        <div className="ct-title">{String(label ?? row.mes)}</div>
                         <div className="flex justify-between gap-4">
-                          <span className="text-[#94A3B8]">Orçado (R$):</span>
-                          <span className="text-[#E2E8F0]">{brl(row.Orcado)}</span>
+                          <span className="ct-label">Orçado (R$):</span>
+                          <span className="ct-value">{brl(row.Orcado)}</span>
                         </div>
                         <div className="flex justify-between gap-4">
-                          <span className="text-[#94A3B8]">Faturado (R$):</span>
-                          <span className="text-[#3B82F6]">{brl(row.Faturado)}</span>
+                          <span className="ct-label">Faturado (R$):</span>
+                          <span className="ct-value text-[var(--rl-accent-blue)]">{brl(row.Faturado)}</span>
                         </div>
                         <div className="flex justify-between gap-4">
-                          <span className="text-[#94A3B8]">Deriva FX (R$):</span>
-                          <span className="text-[#FBBF24]">{signedBrl(row.DerivaFX)}</span>
+                          <span className="ct-label">Deriva FX (R$):</span>
+                          <span className="ct-value text-[var(--rl-accent-amber)]">{signedBrl(row.DerivaFX)}</span>
                         </div>
-                        <div className="pt-1 border-t border-[#232A3B] flex justify-between gap-4 text-[11px]">
-                          <span className="text-[#94A3B8]">Desvio total:</span>
-                          <span className={totalDelta <= 0 ? 'text-[#10B981]' : 'text-[#EF4444]'}>
+                        <div className="pt-1 border-t border-[var(--rl-hairline)] flex justify-between gap-4 text-[11px]">
+                          <span className="ct-label">Desvio total:</span>
+                          <span className={totalDelta <= 0 ? 'ct-value text-[var(--rl-risk-low)]' : 'ct-value text-[var(--rl-risk-high)]'}>
                             {signedBrl(totalDelta)}
                           </span>
                         </div>
@@ -318,7 +320,7 @@ export function OverviewView({
                 <Bar
                   dataKey="Orcado"
                   name="Orçado (R$)"
-                  fill="#2A3447"
+                  fill="var(--rl-plot-base)"
                   radius={[3, 3, 0, 0]}
                 />
                 <Bar
@@ -519,7 +521,7 @@ export function OverviewView({
                     <div className="space-y-1">
                       <div className="w-full h-1.5 bg-[var(--rl-bg-deepest)] rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-[#3A4A66]"
+                          className="h-full bg-[var(--rl-plot-base)]"
                           style={{ width: `${budgetBarPct}%` }}
                         />
                       </div>

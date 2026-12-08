@@ -5,12 +5,22 @@
  */
 import React, { ReactNode, useRef, useState } from 'react';
 import {
+  BarChart3,
+  Activity,
+  Database,
   ChevronDown,
   Command,
   Download,
+  GitBranch,
+  Globe2,
   Pause,
   Play,
   SlidersHorizontal,
+  Shield,
+  Store,
+  Workflow,
+  Warehouse,
+  FileSearch,
 } from 'lucide-react';
 import type { TerminalTab } from '../../types';
 import { signedBrl } from '../../data.mjs';
@@ -209,67 +219,116 @@ export function AppShell({
       id="terminal-modules"
       className={`${
         mobileModulesOpen ? 'flex' : 'hidden'
-      } lg:flex w-full lg:w-68 bg-[var(--rl-bg-deep)] border-b lg:border-b-0 lg:border-r border-[var(--rl-hairline)] p-4 flex-col justify-between shrink-0`}
+      } lg:flex w-full lg:w-[288px] bg-[var(--rl-bg-deep)] border-b lg:border-b-0 lg:border-r border-[var(--rl-hairline)] flex-col shrink-0 overflow-y-auto no-scrollbar`}
     >
-      <div className="space-y-6">
-        <div>
-          <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-[var(--rl-text-muted)] px-2 mb-2.5">
-            MÓDULOS DE ENGENHARIA &amp; RISCO
+      {/* Brand */}
+      <div className="px-5 pt-5 pb-4 border-b border-[var(--rl-hairline)]">
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-[9px] bg-[var(--rl-accent-blue)]/12 border border-[var(--rl-accent-blue)]/25 flex items-center justify-center shrink-0">
+            <BarChart3 className="w-[18px] h-[18px] text-[var(--rl-accent-blue)]" strokeWidth={1.8} aria-hidden="true" />
           </div>
-          <nav role="navigation" aria-label="Módulos do terminal" className="space-y-1">
-            {MODULE_TABS.map((tab) => {
-              const active = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  aria-current={active ? 'page' : undefined}
-                  onClick={() => {
-                    onSelectTab(tab.id);
-                    if (mobileModulesOpen) {
-                      setMobileModulesOpen(false);
-                      mobileModulesButtonRef.current?.focus();
-                    }
-                  }}
-                  className={`relative w-full text-left px-3 py-2.5 rounded-[6px] tab-transition cursor-pointer border focus-ring ${
-                    active
-                      ? 'bg-[var(--rl-bg-elevated)] border-[var(--rl-accent-blue)]/55 text-[var(--rl-text-primary)]'
-                      : 'bg-transparent border-transparent text-[var(--rl-text-subtle)] hover:text-[var(--rl-text-primary)] hover:bg-[var(--rl-bg-card)]'
-                  }`}
-                >
-                  {active && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-r bg-[var(--rl-accent-gold)]"
-                    />
-                  )}
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-medium leading-snug">{tab.label}</span>
-                    <span className="text-[9px] font-mono text-[var(--rl-text-muted)] shrink-0">
-                      {tab.num}
-                    </span>
-                  </div>
-                  <div className="text-[10px] font-mono text-[var(--rl-text-muted)] mt-0.5">
-                    {tab.sub}
-                  </div>
-                </button>
-              );
-            })}
-          </nav>
+          <div className="min-w-0">
+            <div className="text-[15px] font-semibold tracking-tight text-[var(--rl-text-primary)] leading-tight">
+              RixLab
+            </div>
+            <div className="text-[10px] font-mono uppercase tracking-[0.16em] text-[var(--rl-text-muted)] leading-tight mt-0.5">
+              Risk Intelligence
+            </div>
+          </div>
+        </div>
+        <div className="mt-3 flex items-center gap-2 text-[10px] font-mono text-[var(--rl-risk-low)]/90">
+          <span className="w-1.5 h-1.5 rounded-full bg-[var(--rl-risk-low)]" aria-hidden="true" />
+          <span className="uppercase tracking-wider">Terminal aberto</span>
+        </div>
+      </div>
+
+      <nav className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-2.5 py-4 space-y-6">
+        {/* Modules */}
+        <div className="space-y-1">
+          <p className="px-2.5 mb-2 text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--rl-text-muted)]">
+            Módulos
+          </p>
+          {MODULE_TABS.map((tab) => {
+            const active = activeTab === tab.id;
+            const icon = {
+              overview: BarChart3,
+              basel_backtest: Shield,
+              ndf_carry_garch: Activity,
+              suppliers_orders: Store,
+              global: Globe2,
+              sql_java_parity: Workflow,
+            }[tab.id];
+            const Icon = icon ?? BarChart3;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                aria-current={active ? 'page' : undefined}
+                onClick={() => {
+                  onSelectTab(tab.id);
+                  if (mobileModulesOpen) {
+                    setMobileModulesOpen(false);
+                    mobileModulesButtonRef.current?.focus();
+                  }
+                }}
+                className={`group w-full flex items-start gap-2.5 px-2.5 py-2.5 rounded-[8px] text-left cursor-pointer focus-ring transition-colors ${
+                  active
+                    ? 'bg-[var(--rl-accent-blue)]/12 text-[var(--rl-text-primary)]'
+                    : 'text-[var(--rl-text-subtle)] hover:bg-[var(--rl-bg-card)] hover:text-[var(--rl-text-primary)]'
+                }`}
+              >
+                <Icon
+                  className={`mt-0.5 w-4 h-4 shrink-0 ${active ? 'text-[var(--rl-accent-blue)]' : 'text-[var(--rl-text-muted)] group-hover:text-[var(--rl-text-primary)]'}`}
+                  strokeWidth={1.8}
+                  aria-hidden="true"
+                />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[13px] font-medium leading-snug">{tab.label.replace(/^[0-9]+\s*[.\u00b7]\s*/, '').trim()}</span>
+                  <span className="block text-[11px] text-[var(--rl-text-muted)] mt-0.5 leading-snug">{tab.sub}</span>
+                </span>
+              </button>
+            );
+          })}
         </div>
 
-        {/* Simuladores Paramétricos */}
-        <div className="pt-4 border-t border-[var(--rl-hairline)] space-y-3">
-          <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-[var(--rl-text-muted)] px-1">
-            PARÂMETROS WHAT-IF
-          </div>
+        {/* Dataset — panel, not nested card */}
+        <div className="pt-5 border-t border-[var(--rl-hairline)] space-y-3">
+          <p className="px-1 text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--rl-text-muted)]">
+            Dataset
+          </p>
+          <dl className="px-1 space-y-2">
+            <div className="flex items-baseline justify-between gap-3">
+              <dt className="text-[11px] text-[var(--rl-text-subtle)]">Registros</dt>
+              <dd className="text-[12px] font-mono tabular-nums text-[var(--rl-text-primary)] font-medium">{datasetMeta.rows.toLocaleString('pt-BR')}</dd>
+            </div>
+            <div className="flex items-baseline justify-between gap-3">
+              <dt className="text-[11px] text-[var(--rl-text-subtle)]">Países</dt>
+              <dd className="text-[12px] font-mono tabular-nums text-[var(--rl-text-primary)] font-medium">{datasetMeta.countriesCount}</dd>
+            </div>
+            <div className="flex items-baseline justify-between gap-3">
+              <dt className="text-[11px] text-[var(--rl-text-subtle)]">Moedas</dt>
+              <dd className="text-[12px] font-mono tabular-nums text-[var(--rl-text-primary)] font-medium">{datasetMeta.currenciesCount}</dd>
+            </div>
+            <div className="flex items-baseline justify-between gap-3 pt-2 border-t border-[var(--rl-hairline)]">
+              <dt className="text-[11px] text-[var(--rl-text-subtle)]">Corte BCB</dt>
+              <dd className="text-[12px] font-mono tabular-nums text-[var(--rl-accent-gold)] font-medium">{reportAsOf}</dd>
+            </div>
+            <div className="flex items-baseline justify-between gap-3">
+              <dt className="text-[11px] text-[var(--rl-text-subtle)]">Pedidos filtrados</dt>
+              <dd className="text-[12px] font-mono tabular-nums text-[var(--rl-text-primary)] font-semibold">{filteredOrdersCount.toLocaleString('pt-BR')}</dd>
+            </div>
+          </dl>
+        </div>
 
-          <div className="p-3 rounded-[8px] bg-[var(--rl-bg-card)] border border-[var(--rl-border)] space-y-2">
-            <div className="flex justify-between text-[11px] font-mono">
-              <span className="text-[var(--rl-text-subtle)]">Neutralização FX hipotética:</span>
-              <span className="text-[var(--rl-accent-gold)] font-bold tabular-nums">
-                {hedgeRatioPct}%
-              </span>
+        {/* What-if */}
+        <div className="pt-5 border-t border-[var(--rl-hairline)] space-y-3">
+          <p className="px-1 text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--rl-text-muted)]">
+            Simulação
+          </p>
+          <div className="px-1 space-y-2.5">
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="text-[11px] text-[var(--rl-text-subtle)]">Neutralização FX</span>
+              <span className="text-[13px] font-mono tabular-nums text-[var(--rl-accent-gold)] font-semibold">{hedgeRatioPct}%</span>
             </div>
             <input
               id="hedge-ratio-slider"
@@ -282,7 +341,7 @@ export function AppShell({
               onChange={(e) => onHedgeRatioChange(Number(e.target.value))}
               className="w-full accent-[var(--rl-accent-blue)] cursor-pointer"
             />
-            <div className="flex justify-between text-[9px] font-mono text-[var(--rl-text-muted)]">
+            <div className="flex justify-between text-[10px] font-mono text-[var(--rl-text-muted)] px-0.5">
               {[0, 50, 80, 100].map((tick) => (
                 <button
                   key={tick}
@@ -296,40 +355,47 @@ export function AppShell({
                 </button>
               ))}
             </div>
-            <div className="text-[10px] font-mono tabular-nums text-[var(--rl-text-subtle)] pt-0.5">
-              Efeito FX removido: {signedBrl(fxSaved)}
-            </div>
+            <p className="text-[11px] leading-relaxed text-[var(--rl-text-subtle)]">
+              {signedBrl(fxSaved)} de efeito FX removido ao eliminar o impacto cambial hipotético.
+            </p>
           </div>
-
-          <p className="text-[10px] leading-relaxed text-[var(--rl-text-muted)]">
-            Cenário: remove proporcionalmente o efeito FX atribuído (85% de efetividade assumida), sem precificar hedge ou alterar a execução observada.
-          </p>
         </div>
-      </div>
+      </nav>
 
-      <div className="pt-4 mt-6 border-t border-[var(--rl-hairline)] text-[11px] font-mono text-[var(--rl-text-muted)] space-y-1">
-        <div className="text-[var(--rl-text-primary)] font-sans font-semibold uppercase tracking-wider">
-          PORTFÓLIO / ERIVAN SANTOS
+      {/* Footer */}
+      <div className="px-5 py-4 border-t border-[var(--rl-hairline)]">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[11px] font-mono text-[var(--rl-text-muted)]">Pipeline</span>
+          <span className="text-[11px] text-[var(--rl-text-subtle)]">Python · SQLite · React · Java</span>
         </div>
-        <div>Python · SQLite · React · Java</div>
+        {activeFilterCount > 0 && (
+          <div className="mt-1.5 text-[11px] font-mono text-[var(--rl-accent-gold)]">
+            {activeFilterCount} filtro{activeFilterCount > 1 ? 's' : ''} ativo{activeFilterCount > 1 ? 's' : ''}
+          </div>
+        )}
       </div>
     </aside>
 
     {/* Main Analytical Workspace */}
     <div className="flex-1 flex flex-col min-w-0">
       {/* Workspace Header */}
-      <header className="bg-[var(--rl-bg-deep)] border-b border-[var(--rl-hairline)] px-4 sm:px-6 py-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+      <header className="bg-[var(--rl-bg-deep)] border-b border-[var(--rl-hairline)] px-4 sm:px-6 py-5 space-y-3 relative overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[radial-gradient(820px_120px_at_0%_0%,rgba(91,141,239,0.10),transparent_60%),radial-gradient(560px_110px_at_100%_0%,rgba(212,180,131,0.05),transparent_60%)]"
+        />
+        <div className="relative flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
-            <div className="text-[11px] font-mono uppercase tracking-[0.12em] text-[var(--rl-text-subtle)] truncate">
-              WORKSPACE / {activeTab.toUpperCase()} · CORTE {currentSliceLabel.toUpperCase()} · BCB {reportAsOf}
-            </div>
-            <h1 className="text-lg sm:text-xl font-semibold text-[var(--rl-text-primary)] tracking-tight mt-0.5">
-              Compras, causas e risco · Analytics Terminal
+            <h1 className="text-2xl sm:text-[28px] font-semibold text-[var(--rl-text-primary)] tracking-tight leading-tight">
+              Compras, causas e risco
+              <span className="text-[var(--rl-accent-blue)]">.</span>
             </h1>
+            <p className="mt-1.5 text-[13px] text-[var(--rl-text-subtle)]">
+              Decomposição Shapley · backtest Basileia · hedge NDF · fornecedores — corte {currentSliceLabel} · BCB {reportAsOf}
+            </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="relative flex flex-wrap items-center gap-2">
             {hedgeRatioPct > 0 && (
               <button
                 type="button"

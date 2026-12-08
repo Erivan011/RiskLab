@@ -35,18 +35,18 @@ export class ErrorBoundary extends React.Component<Props, State> {
       return (
         <div
           role="alert"
-          className="bg-[#161A22] border border-red-500/30 rounded-lg p-6 space-y-3"
+          className="bg-[var(--rl-bg-card)] border border-[var(--rl-risk-high)]/40 rounded-lg p-6 space-y-3"
         >
-          <p className="text-sm font-semibold text-red-400">
+          <p className="text-sm font-semibold text-[var(--rl-risk-high)]">
             Erro ao renderizar este módulo
           </p>
-          <p className="text-xs text-[#8B949E] font-mono break-all">
+          <p className="text-xs text-[var(--rl-text-muted)] font-mono break-all">
             {this.state.error?.message ?? 'Erro desconhecido'}
           </p>
           <button
             type="button"
             onClick={() => this.setState({ hasError: false, error: null })}
-            className="px-3 py-1.5 text-xs rounded border border-[#343B4A] text-[#C4A982] hover:bg-[#1E232D] cursor-pointer"
+            className="px-3 py-1.5 text-xs rounded border border-[var(--rl-border)] text-[var(--rl-accent-gold)] hover:bg-[var(--rl-bg-hover)] cursor-pointer"
           >
             Tentar novamente
           </button>
