@@ -4,20 +4,26 @@
 
 Um terminal interativo para investigar uma pergunta operacional: **por que o custo das compras mudou e onde está a exposição?** O projeto conecta pedidos, orçamento, entregas e pagamentos a uma decomposição de custos e a experimentos quantitativos reproduzíveis.
 
+> **Status recente:** Dashboard e assets gráficos adicionados (risklab-dashboard.png, risklab-graficos.png) — commit `fa45457`.
+
 [**Abrir demonstração pública ↗**](https://risklab-trade-erivan.onrender.com/)
 
-![Terminal RiskLab: comparação de 10 moedas e análise de 20 países](docs/images/risklab-terminal.jpg)
+![RiskLab Dashboard](docs/images/risklab-dashboard.png)
+*Figura 1 - Dashboard RiskLab: visão geral de compras, fornecedores e exposição de risco*
+
+![RiskLab Graficos](docs/images/risklab-graficos.png)
+*Figura 2 - Gráficos RiskLab: comparação de moedas e análise por país*
 
 ## O que explorar
 
-| Módulo | Pergunta que responde |
-| --- | --- |
-| **Compras & cascata Shapley** | Quanto do desvio vem de volume, composição, preço e câmbio? |
-| **Backtest cronológico** | Como os modelos de VaR se comportam fora da janela de treinamento? |
-| **Taxa a termo & volatilidade** | Como as premissas de juros alteram o termo ilustrativo? Como EWMA e GARCH parametrizado se comparam? |
-| **Fornecedores & pedidos** | Onde estão os atrasos e quais pedidos explicam os indicadores? |
-| **Países & moedas** | Qual é a concentração por origem, moeda de pagamento e suas combinações? |
-| **Pipeline & rastreabilidade** | De onde vêm os números, como foram tratados e como conferir sua consistência? |
+|| Módulo | Pergunta que responde |
+| --- | --- | ---
+| **Compras & cascata Shapley** | Quanto do desvio vem de volume, composição, preço e câmbio?
+| **Backtest cronológico** | Como os modelos de VaR se comportam fora da janela de treinamento?
+| **Taxa a termo & volatilidade** | Como as premissas de juros alteram o termo ilustrativo? Como EWMA e GARCH parametrizado se comparam?
+| **Fornecedores & pedidos** | Onde estão os atrasos e quais pedidos explicam os indicadores?
+| **Países & moedas** | Qual é a concentração por origem, moeda de pagamento e suas combinações?
+| **Pipeline & rastreabilidade** | De onde vêm os números, como foram tratados e como conferir sua consistência?
 
 A interface usa **React, TypeScript, Recharts e Tailwind CSS**, com tema escuro, gráficos animados, contadores interpolados, replay mensal, filtros por moeda, país e categoria, seleção cruzada por fornecedor, busca por **Ctrl/Cmd + K** e detalhamento lateral dos pedidos. A lista carrega em lotes de 30 registros.
 
@@ -33,27 +39,19 @@ O painel de pipeline apresenta as etapas **origem → tratamento → análise**,
 - Pontualidade entre pedidos entregues, intervalos de Wilson e investigação de entregas pendentes. O replay respeita o corte de observação de entregas e pagamentos.
 - Pagamentos vencidos são analisados separadamente dos atrasos de entrega.
 
-A Aurora Componentes e as operações são fictícias. Valores, câmbio faturado, fornecedores, entregas e pagamentos dessa base **não representam uma empresa real nem cotações BCB**. Shapley atribui uma diferença contábil entre fatores; não demonstra causalidade.
+>A Aurora Componentes e as operações são fictícias. Valores, câmbio faturado, fornecedores, entregas e pagamentos dessa base **não representam uma empresa real nem cotações BCB**. Shapley atribui uma diferença contábil entre fatores; não demonstra causalidade.
 
 ### Países e moedas
 
-A carteira demonstrativa contém **BRL, USD, EUR, GBP, CNY, JPY, CHF, CAD, AUD e INR**.
-País de origem é atributo do fornecedor; a moeda de pagamento é atributo do pedido.
-Há fornecedores fictícios no Brasil, China, Rússia, França, Estados Unidos, Alemanha,
-Japão, Reino Unido, Coreia do Sul, Itália, Suíça, Canadá, Austrália, Índia, México,
-Espanha, Países Baixos, Suécia, Singapura e Chile.
+A carteira demonstrativa contém **BRL, USD, EUR, GBP, CNY, JPY, CHF, CAD, AUD e INR**. País de origem é atributo do fornecedor; a moeda de pagamento é atributo do pedido.
 
-O módulo compara participação no faturamento, desvio de orçamento, pagamentos em
-aberto e pontualidade, com HHI descritivo e matriz país × moeda. Valores são
-convertidos para BRL antes da comparação. BRL tem conversão fixa 1:1 e efeito FX
-zero, mas suas compras e demais indicadores permanecem ativos. As taxas das
-operações são premissas sintéticas, inclusive nas novas moedas; não são cotações
-oficiais. Relatórios de risco com histórico BCB estão disponíveis apenas para
-USD, EUR e GBP nesta versão. Não são inventados backtests das outras moedas.
+Há fornecedores fictícios no Brasil, China, Rússia, França, Estados Unidos, Alemanha, Japão, Reino Unido, Coreia do Sul, Itália, Suíça, Canadá, Austrália, Índia, México, Espanha, Países Baixos, Suécia, Singapura e Chile.
+
+O módulo compara participação no faturamento, desvio de orçamento, pagamentos em aberto e pontualidade, com HHI descritivo e matriz país × moeda. Valores são convertidos para BRL antes da comparação. BRL tem conversão fixa 1:1 e efeito FX zero, mas suas compras e demais indicadores permanecem ativos. As taxas das operações são premissas sintéticas, inclusive nas novas moedas; não são cotações oficiais. Relatórios de risco com histórico BCB estão disponíveis apenas para USD, EUR e GBP nesta versão. Não são inventados backtests das outras moedas.
 
 ### Experimento quantitativo
 
-O terminal consome um relatório materializado por Python, com referências diárias **BCB/SGS até 28/10/2026**:
+O terminal consume um relatório materializado por Python, com referências diárias **BCB/SGS até 28/10/2026**:
 
 - VaR 99% Gaussiano, Cornish–Fisher e t-Student com `df=5`; Expected Shortfall t-Student.
 - Avaliação cronológica em 2026, com janela de 252 retornos anteriores a cada previsão.
@@ -78,7 +76,7 @@ flowchart TD
   R --> V[Gráficos e investigação]
 ```
 
-| Camada | Implementação |
+|| Camada | Implementação |
 | --- | --- |
 | Interface | `frontend/src/App.tsx`, `Quant.tsx`, `GlobalExposure.tsx` e `Pipeline.tsx` |
 | Adaptação e recortes | `frontend/src/data.mjs` |
@@ -127,7 +125,7 @@ Docker está configurado como alternativa: `docker compose up --build web`. Java
 
 ## Outros ambientes do projeto
 
-| Endereço | Conteúdo |
+|| Endereço | Conteúdo |
 | --- | --- |
 | `/` | Terminal React atual |
 | `/editorial.html` | Mesa editorial, caixa, cenários de liquidez e mercados globais |
